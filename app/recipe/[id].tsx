@@ -192,11 +192,18 @@ export default function RecipeDetailScreen() {
         {recipe.recommendedWines && recipe.recommendedWines.length > 0 && (
           <View style={styles.section}>
             <ThemedText type="subtitle" style={styles.sectionTitle}>
-              Vinhos Recomendados
+              Vinhos que funcionam
             </ThemedText>
-            <ThemedText style={[styles.wineIntro, { color: colors.textSecondary }]}>
-              Estes vinhos harmonizam perfeitamente com esta receita
-            </ThemedText>
+            
+            {/* Pairing Comment */}
+            {recipe.pairingComment && (
+              <View style={[styles.pairingCommentCard, { backgroundColor: colors.tint + "15", borderColor: colors.tint }]}>
+                <IconSymbol name="info.circle.fill" size={18} color={colors.tint} />
+                <ThemedText style={[styles.pairingCommentText, { color: colors.text }]}>
+                  {recipe.pairingComment}
+                </ThemedText>
+              </View>
+            )}
             
             {recipe.recommendedWines.map((wine: any) => {
               const { label: scoreLabel, colorKey } = getScoreClassification(wine.finalScore);
@@ -500,5 +507,19 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     fontStyle: "italic",
     marginTop: 4,
+  },
+  pairingCommentCard: {
+    flexDirection: "row",
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
+  pairingCommentText: {
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 20,
+    fontStyle: "italic",
   },
 });

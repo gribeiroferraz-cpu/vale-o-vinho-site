@@ -70,6 +70,7 @@ const recipeInputSchema = z.object({
   mainIngredient: z.string().min(1).max(100),
   imageUrl: z.string().nullable().optional(),
   tips: z.string().nullable().optional(),
+  pairingComment: z.string().nullable().optional(),
 });
 
 // Recipe filters schema

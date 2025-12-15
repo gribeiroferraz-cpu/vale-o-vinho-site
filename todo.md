@@ -80,3 +80,22 @@
 - [x] Criar tela de listagem de receitas
 - [x] Criar tela de detalhes da receita
 - [x] Criar formulário admin para cadastro de receitas
+
+## Ajustes de Produto - Segunda Iteração
+
+### Home (Catálogo)
+- [x] Adicionar CTA no topo: "Vale o vinho para o quê hoje?"
+- [x] Adicionar atalhos rápidos (chips): Jantar em casa, Levar para jantar, Churrasco, Massas/Pizza, Queijos, Dia a dia
+- [x] Atalhos devem aplicar filtros automáticos por harmonização e ocasião
+
+### Cards do Catálogo
+- [x] Adicionar botão "Onde comprar" nos cards
+- [x] Exibir Nota Final + legenda textual (ex: "90 – Excelente")
+
+### Seção de Receitas
+- [x] Renomear "Receitas" para "Jantares que deram certo"
+- [x] Adicionar campo de comentário explicando por que a harmonização funciona
+- [x] Vincular receitas aos vinhos do catálogo com nota de harmonização
+
+### Admin
+- [ ] Adicionar campo de associação com receitas no cadastro de vinhos

@@ -169,6 +169,9 @@ export const recipes = mysqlTable("recipes", {
   // Tips
   tips: text("tips"), // Optional cooking tips
   
+  // Pairing comment - explains why the wine pairing works
+  pairingComment: text("pairingComment"),
+  
   // Metadata
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),

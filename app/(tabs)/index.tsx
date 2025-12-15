@@ -43,6 +43,16 @@ export default function HomeScreen() {
   const [selectedStyle, setSelectedStyle] = useState<WineStyle | "all">("all");
   const [showFilters, setShowFilters] = useState(false);
   const [advancedFilters, setAdvancedFilters] = useState<FilterState>({});
+  const [selectedOccasion, setSelectedOccasion] = useState<string | null>(null);
+
+  const OCCASION_SHORTCUTS = [
+    { key: "jantar_casa", label: "Jantar em casa", icon: "house.fill" as const },
+    { key: "levar_jantar", label: "Levar para jantar", icon: "gift.fill" as const },
+    { key: "churrasco", label: "Churrasco", icon: "flame.fill" as const },
+    { key: "massas", label: "Massas / Pizza", icon: "fork.knife" as const },
+    { key: "queijos", label: "Queijos", icon: "fork.knife" as const },
+    { key: "dia_dia", label: "Dia a dia", icon: "calendar" as const },
+  ];
 
   const { data: wines, isLoading, refetch, isRefetching } = trpc.wines.list.useQuery({
     bestBuyOnly: bestBuyOnly || undefined,
@@ -100,14 +110,16 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.cardContent}>
-          <View style={[styles.scoreBadge, { borderColor: scoreColor }]}>
-            <ThemedText style={[styles.scoreNumber, { color: scoreColor }]}>
-              {item.finalScore}
+          <View style={styles.scoreRow}>
+            <View style={[styles.scoreBadge, { borderColor: scoreColor }]}>
+              <ThemedText style={[styles.scoreNumber, { color: scoreColor }]}>
+                {item.finalScore}
+              </ThemedText>
+            </View>
+            <ThemedText style={[styles.scoreLabel, { color: scoreColor }]} numberOfLines={1}>
+              {scoreLabel}
             </ThemedText>
           </View>
-          <ThemedText style={[styles.scoreLabel, { color: scoreColor }]} numberOfLines={1}>
-            {scoreLabel}
-          </ThemedText>
 
           <ThemedText style={styles.wineName} numberOfLines={2}>
             {item.name}
@@ -133,6 +145,14 @@ export default function HomeScreen() {
               R$ {parseFloat(item.referencePrice).toFixed(2)}
             </ThemedText>
           )}
+          
+          <Pressable
+            style={[styles.buyButton, { backgroundColor: colors.tint }]}
+            onPress={() => handleWinePress(item.id)}
+          >
+            <IconSymbol name="cart.fill" size={14} color="#FFFFFF" />
+            <ThemedText style={styles.buyButtonText}>Onde comprar</ThemedText>
+          </Pressable>
         </View>
       </Pressable>
     );
@@ -142,6 +162,46 @@ export default function HomeScreen() {
     <ThemedView style={styles.container}>
       <View style={[styles.header, { paddingTop: Math.max(insets.top, Spacing.lg) }]}>
         <ThemedText type="title" style={styles.headerTitle}>Vale o Vinho</ThemedText>
+        
+        {/* CTA */}
+        <ThemedText style={[styles.ctaText, { color: colors.textSecondary }]}>
+          Vale o vinho para o quê hoje?
+        </ThemedText>
+        
+        {/* Occasion Shortcuts */}
+        <FlatList
+          horizontal
+          data={OCCASION_SHORTCUTS}
+          keyExtractor={(item) => item.key}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.occasionChips}
+          renderItem={({ item }) => (
+            <Pressable
+              style={[
+                styles.occasionChip,
+                {
+                  backgroundColor: selectedOccasion === item.key ? colors.tint : colors.card,
+                  borderColor: selectedOccasion === item.key ? colors.tint : colors.border,
+                }
+              ]}
+              onPress={() => setSelectedOccasion(selectedOccasion === item.key ? null : item.key)}
+            >
+              <IconSymbol
+                name={item.icon}
+                size={16}
+                color={selectedOccasion === item.key ? "#FFFFFF" : colors.tint}
+              />
+              <ThemedText
+                style={[
+                  styles.occasionChipText,
+                  { color: selectedOccasion === item.key ? "#FFFFFF" : colors.text }
+                ]}
+              >
+                {item.label}
+              </ThemedText>
+            </Pressable>
+          )}
+        />
         
         {/* Best Buy Toggle */}
         <Pressable
@@ -284,7 +344,30 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.md,
   },
   headerTitle: {
+    marginBottom: Spacing.xs,
+  },
+  ctaText: {
+    fontSize: 16,
     marginBottom: Spacing.md,
+    lineHeight: 22,
+  },
+  occasionChips: {
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
+  occasionChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.full,
+    borderWidth: 1,
+    gap: Spacing.xs,
+  },
+  occasionChipText: {
+    fontSize: 13,
+    fontWeight: "500",
+    lineHeight: 18,
   },
   bestBuyToggle: {
     flexDirection: "row",
@@ -403,14 +486,19 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     alignItems: "center",
   },
+  scoreRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
+    marginBottom: Spacing.sm,
+  },
   scoreBadge: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     borderWidth: 2,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: Spacing.xs,
   },
   scoreNumber: {
     fontSize: 16,
@@ -418,10 +506,9 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   scoreLabel: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "600",
-    marginBottom: Spacing.sm,
-    lineHeight: 16,
+    lineHeight: 14,
   },
   wineName: {
     fontSize: 14,
@@ -444,6 +531,24 @@ const styles = StyleSheet.create({
   price: {
     fontSize: 12,
     fontWeight: "500",
+    lineHeight: 16,
+    marginBottom: Spacing.sm,
+  },
+  buyButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.md,
+    gap: Spacing.xs,
+    width: "100%",
+    marginTop: Spacing.xs,
+  },
+  buyButtonText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#FFFFFF",
     lineHeight: 16,
   },
   emptyContainer: {

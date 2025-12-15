@@ -63,6 +63,7 @@ export default function RecipeFormScreen() {
   const [tips, setTips] = useState("");
   const [recommendedWineIds, setRecommendedWineIds] = useState("");
   const [mainIngredient, setMainIngredient] = useState("");
+  const [pairingComment, setPairingComment] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
   // Fetch existing recipe data if editing
@@ -88,6 +89,7 @@ export default function RecipeFormScreen() {
       setIngredients(existingRecipe.ingredients?.join("\n") || "");
       setSteps(existingRecipe.steps?.join("\n\n") || "");
       setTips(existingRecipe.tips || "");
+      setPairingComment(existingRecipe.pairingComment || "");
       setRecommendedWineIds(existingRecipe.recommendedWines?.map(w => w.id).join(", ") || "");
       setMainIngredient(existingRecipe.mainIngredient || "");
     }
@@ -113,6 +115,7 @@ export default function RecipeFormScreen() {
         ingredients: ingredients.trim() ? ingredients.split("\n").map(i => i.trim()).filter(Boolean) : [],
         steps: steps.trim() ? steps.split("\n\n").map(s => s.trim()).filter(Boolean) : [],
         tips: tips.trim() || null,
+        pairingComment: pairingComment.trim() || null,
         recommendedWineIds: recommendedWineIds.trim() 
           ? recommendedWineIds.split(",").map(id => parseInt(id.trim(), 10)).filter(n => !isNaN(n))
           : [],
@@ -390,6 +393,24 @@ export default function RecipeFormScreen() {
               />
               <ThemedText style={[styles.hint, { color: colors.textDisabled }]}>
                 Consulte os IDs dos vinhos na lista do painel Admin
+              </ThemedText>
+            </View>
+            
+            <View style={styles.inputGroup}>
+              <ThemedText style={[styles.inputLabel, { color: colors.textSecondary }]}>
+                Por que esses vinhos funcionam? *
+              </ThemedText>
+              <TextInput
+                style={[styles.textArea, { backgroundColor: colors.elevated, color: colors.text }]}
+                value={pairingComment}
+                onChangeText={setPairingComment}
+                placeholder="Explique brevemente por que a harmonização funciona (ex: A acidez do vinho corta a gordura da carne, enquanto os taninos complementam o sabor defumado)"
+                placeholderTextColor={colors.textDisabled}
+                multiline
+                numberOfLines={4}
+              />
+              <ThemedText style={[styles.hint, { color: colors.textDisabled }]}>
+                Este comentário será exibido junto aos vinhos recomendados
               </ThemedText>
             </View>
           </View>

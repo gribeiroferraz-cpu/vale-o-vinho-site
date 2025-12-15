@@ -130,10 +130,10 @@ export default function RecipesScreen() {
     <View style={[styles.emptyState, { backgroundColor: colors.elevated }]}>
       <IconSymbol name="book.fill" size={48} color={colors.textDisabled} />
       <ThemedText style={[styles.emptyTitle, { color: colors.text }]}>
-        Nenhuma receita encontrada
+        Nenhum jantar encontrado
       </ThemedText>
       <ThemedText style={[styles.emptyText, { color: colors.textSecondary }]}>
-        As receitas testadas aparecerão aqui após serem cadastradas
+        Os jantares testados aparecerão aqui após serem cadastrados
       </ThemedText>
     </View>
   );
@@ -141,9 +141,9 @@ export default function RecipesScreen() {
   return (
     <ThemedView style={styles.container}>
       <View style={[styles.header, { paddingTop: Math.max(insets.top, Spacing.lg) }]}>
-        <ThemedText type="title" style={styles.headerTitle}>Receitas</ThemedText>
+        <ThemedText type="title" style={styles.headerTitle}>Jantares que deram certo</ThemedText>
         <ThemedText style={[styles.headerSubtitle, { color: colors.textSecondary }]}>
-          Receitas testadas com harmonização de vinhos
+          Receitas testadas com vinhos que funcionam
         </ThemedText>
       </View>
 

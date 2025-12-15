@@ -1,10 +1,84 @@
+import { z } from "zod";
 import { COOKIE_NAME } from "../shared/const.js";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import * as db from "./db";
+import { WineSubcriteria } from "../drizzle/schema";
+
+// Zod schema for wine subcriteria validation
+const subcriteriaSchema = z.object({
+  appearance: z.object({
+    clarity: z.number().min(0).max(2),
+    color: z.number().min(0).max(2),
+    visualAspect: z.number().min(0).max(1),
+  }),
+  aromas: z.object({
+    intensity: z.number().min(0).max(8),
+    complexity: z.number().min(0).max(10),
+    quality: z.number().min(0).max(7),
+  }),
+  palate: z.object({
+    attack: z.number().min(0).max(8),
+    structure: z.number().min(0).max(12),
+    intensity: z.number().min(0).max(10),
+    persistence: z.number().min(0).max(10),
+  }),
+  harmony: z.object({
+    balance: z.number().min(0).max(8),
+    elegance: z.number().min(0).max(6),
+    integration: z.number().min(0).max(6),
+  }),
+  potential: z.object({
+    typicity: z.number().min(0).max(5),
+    agingPotential: z.number().min(0).max(5),
+  }),
+});
+
+// Wine input schema for create/update
+const wineInputSchema = z.object({
+  name: z.string().min(1).max(255),
+  producer: z.string().min(1).max(255),
+  vintage: z.number().int().min(1900).max(2100).nullable().optional(),
+  country: z.string().min(1).max(100),
+  region: z.string().max(255).nullable().optional(),
+  grapes: z.string().max(500).nullable().optional(),
+  style: z.enum(["tinto", "branco", "rose", "espumante"]),
+  imageUrl: z.string().nullable().optional(),
+  referencePrice: z.string().nullable().optional(),
+  subcriteria: subcriteriaSchema,
+  costBenefit: z.number().int().min(1).max(5),
+  shortComment: z.string().nullable().optional(),
+  longComment: z.string().nullable().optional(),
+  pairings: z.array(z.string()).nullable().optional(),
+  drinkNow: z.boolean().optional(),
+  canAge: z.boolean().optional(),
+});
+
+// Purchase link input schema
+const purchaseLinkInputSchema = z.object({
+  wineId: z.number().int(),
+  storeName: z.string().min(1).max(255),
+  url: z.string().url(),
+  price: z.string().nullable().optional(),
+  observation: z.string().nullable().optional(),
+});
+
+// Filter schema
+const wineFiltersSchema = z.object({
+  style: z.enum(["tinto", "branco", "rose", "espumante"]).optional(),
+  minScore: z.number().int().min(0).max(100).optional(),
+  minCostBenefit: z.number().int().min(1).max(5).optional(),
+  maxPrice: z.number().optional(),
+  minPrice: z.number().optional(),
+  country: z.string().optional(),
+  region: z.string().optional(),
+  grape: z.string().optional(),
+  bestBuyOnly: z.boolean().optional(),
+  search: z.string().optional(),
+});
 
 export const appRouter = router({
-  // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query((opts) => opts.ctx.user),
@@ -17,12 +91,117 @@ export const appRouter = router({
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  // Wine routes
+  wines: router({
+    // Public: List wines with filters
+    list: publicProcedure
+      .input(wineFiltersSchema.optional())
+      .query(({ input }) => {
+        return db.getWines(input);
+      }),
+
+    // Public: Get single wine with purchase links
+    get: publicProcedure
+      .input(z.object({ id: z.number().int() }))
+      .query(({ input }) => {
+        return db.getWineWithLinks(input.id);
+      }),
+
+    // Public: Get unique countries
+    countries: publicProcedure.query(() => {
+      return db.getCountries();
+    }),
+
+    // Public: Get unique regions
+    regions: publicProcedure.query(() => {
+      return db.getRegions();
+    }),
+
+    // Protected: Create wine (admin only)
+    create: protectedProcedure
+      .input(wineInputSchema)
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized: Admin access required");
+        }
+        const id = await db.createWine({
+          ...input,
+          createdBy: ctx.user.id,
+        });
+        return { id };
+      }),
+
+    // Protected: Update wine (admin only)
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number().int(),
+        data: wineInputSchema.partial(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized: Admin access required");
+        }
+        await db.updateWine(input.id, input.data);
+        return { success: true };
+      }),
+
+    // Protected: Delete wine (admin only)
+    delete: protectedProcedure
+      .input(z.object({ id: z.number().int() }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized: Admin access required");
+        }
+        await db.deleteWine(input.id);
+        return { success: true };
+      }),
+  }),
+
+  // Purchase link routes
+  purchaseLinks: router({
+    // Public: Get links for a wine
+    list: publicProcedure
+      .input(z.object({ wineId: z.number().int() }))
+      .query(({ input }) => {
+        return db.getPurchaseLinks(input.wineId);
+      }),
+
+    // Protected: Create purchase link (admin only)
+    create: protectedProcedure
+      .input(purchaseLinkInputSchema)
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized: Admin access required");
+        }
+        const id = await db.createPurchaseLink(input);
+        return { id };
+      }),
+
+    // Protected: Update purchase link (admin only)
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number().int(),
+        data: purchaseLinkInputSchema.partial().omit({ wineId: true }),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized: Admin access required");
+        }
+        await db.updatePurchaseLink(input.id, input.data);
+        return { success: true };
+      }),
+
+    // Protected: Delete purchase link (admin only)
+    delete: protectedProcedure
+      .input(z.object({ id: z.number().int() }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized: Admin access required");
+        }
+        await db.deletePurchaseLink(input.id);
+        return { success: true };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

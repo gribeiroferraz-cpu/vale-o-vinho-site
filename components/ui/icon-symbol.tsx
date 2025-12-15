@@ -9,21 +9,59 @@ type IconMapping = Record<SymbolViewProps["name"], ComponentProps<typeof Materia
 type IconSymbolName = keyof typeof MAPPING;
 
 /**
- * Add your SF Symbols to Material Icons mappings here.
- * - see Material Icons in the [Icons Directory](https://icons.expo.fyi).
- * - see SF Symbols in the [SF Symbols](https://developer.apple.com/sf-symbols/) app.
+ * SF Symbols to Material Icons mappings for Wine Curator app
  */
 const MAPPING = {
+  // Navigation
   "house.fill": "home",
+  "magnifyingglass": "search",
+  "person.fill": "person",
+  "plus.circle.fill": "add-circle",
+  "gearshape.fill": "settings",
+  
+  // Actions
   "paperplane.fill": "send",
   "chevron.left.forwardslash.chevron.right": "code",
   "chevron.right": "chevron-right",
+  "chevron.left": "chevron-left",
+  "xmark": "close",
+  "trash.fill": "delete",
+  "pencil": "edit",
+  "plus": "add",
+  "checkmark": "check",
+  "checkmark.circle.fill": "check-circle",
+  
+  // Wine related
+  "wineglass.fill": "local-bar",
+  "wineglass": "local-bar",
+  "star.fill": "star",
+  "star": "star-border",
+  "heart.fill": "favorite",
+  "heart": "favorite-border",
+  "cart.fill": "shopping-cart",
+  "link": "link",
+  "arrow.up.right": "open-in-new",
+  
+  // Filters
+  "line.3.horizontal.decrease": "filter-list",
+  "slider.horizontal.3": "tune",
+  
+  // Info
+  "info.circle.fill": "info",
+  "exclamationmark.triangle.fill": "warning",
+  "clock.fill": "schedule",
+  "calendar": "event",
+  
+  // Food pairing icons
+  "fork.knife": "restaurant",
+  
+  // Camera/Image
+  "camera.fill": "camera-alt",
+  "photo.fill": "photo",
 } as IconMapping;
 
 /**
  * An icon component that uses native SF Symbols on iOS, and Material Icons on Android and web.
- * This ensures a consistent look across platforms, and optimal resource usage.
- * Icon `name`s are based on SF Symbols and require manual mapping to Material Icons.
  */
 export function IconSymbol({
   name,
@@ -39,3 +77,5 @@ export function IconSymbol({
 }) {
   return <MaterialIcons color={color} size={size} name={MAPPING[name]} style={style} />;
 }
+
+export type { IconSymbolName };

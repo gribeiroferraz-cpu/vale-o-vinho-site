@@ -1,17 +1,10 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { boolean, decimal, int, json, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
- * Extend this file with additional tables as your product grows.
- * Columns use camelCase to match both database fields and generated types.
  */
 export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
   id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
   openId: varchar("openId", { length: 64 }).notNull().unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
@@ -25,4 +18,115 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/**
+ * Wine evaluation subcriteria stored as JSON
+ */
+export interface WineSubcriteria {
+  // Aparência (max 5)
+  appearance: {
+    clarity: number;      // Limpidez e brilho: 0-2
+    color: number;        // Cor (intensidade e adequação): 0-2
+    visualAspect: number; // Aspecto visual geral: 0-1
+  };
+  // Aromas (max 25)
+  aromas: {
+    intensity: number;    // Intensidade aromática: 0-8
+    complexity: number;   // Complexidade aromática: 0-10
+    quality: number;      // Qualidade e precisão: 0-7
+  };
+  // Paladar (max 40)
+  palate: {
+    attack: number;       // Ataque e equilíbrio inicial: 0-8
+    structure: number;    // Estrutura (acidez, taninos, álcool): 0-12
+    intensity: number;    // Intensidade e definição dos sabores: 0-10
+    persistence: number;  // Persistência (final de boca): 0-10
+  };
+  // Qualidade e Harmonia (max 20)
+  harmony: {
+    balance: number;      // Equilíbrio geral: 0-8
+    elegance: number;     // Elegância e textura: 0-6
+    integration: number;  // Integração dos elementos: 0-6
+  };
+  // Potencial e Tipicidade (max 10)
+  potential: {
+    typicity: number;     // Fidelidade ao estilo, uva e região: 0-5
+    agingPotential: number; // Potencial de guarda: 0-5
+  };
+}
+
+/**
+ * Wine table - stores all wine evaluations
+ */
+export const wines = mysqlTable("wines", {
+  id: int("id").autoincrement().primaryKey(),
+  
+  // Basic info
+  name: varchar("name", { length: 255 }).notNull(),
+  producer: varchar("producer", { length: 255 }).notNull(),
+  vintage: int("vintage"), // Safra (ano)
+  
+  // Classification
+  country: varchar("country", { length: 100 }).notNull(),
+  region: varchar("region", { length: 255 }),
+  grapes: varchar("grapes", { length: 500 }), // Comma-separated grape varieties
+  style: mysqlEnum("style", ["tinto", "branco", "rose", "espumante"]).notNull(),
+  
+  // Image
+  imageUrl: text("imageUrl"),
+  
+  // Price
+  referencePrice: decimal("referencePrice", { precision: 10, scale: 2 }),
+  
+  // Scoring - subcriteria stored as JSON
+  subcriteria: json("subcriteria").$type<WineSubcriteria>(),
+  
+  // Calculated scores (stored for query performance)
+  appearanceScore: int("appearanceScore").default(0).notNull(), // max 5
+  aromasScore: int("aromasScore").default(0).notNull(),         // max 25
+  palateScore: int("palateScore").default(0).notNull(),         // max 40
+  harmonyScore: int("harmonyScore").default(0).notNull(),       // max 20
+  potentialScore: int("potentialScore").default(0).notNull(),   // max 10
+  finalScore: int("finalScore").default(0).notNull(),           // 0-100
+  
+  // Cost-benefit (separate from final score)
+  costBenefit: int("costBenefit").default(3).notNull(), // 1-5
+  
+  // Comments
+  shortComment: text("shortComment"),   // "Por que vale a pena" - 2-3 lines
+  longComment: text("longComment"),     // Detailed tasting notes
+  
+  // Pairing suggestions (JSON array)
+  pairings: json("pairings").$type<string[]>(),
+  
+  // When to drink
+  drinkNow: boolean("drinkNow").default(true).notNull(),
+  canAge: boolean("canAge").default(false).notNull(),
+  
+  // Best buy flag (calculated: finalScore >= 88 AND costBenefit >= 4 AND referencePrice IS NOT NULL)
+  isBestBuy: boolean("isBestBuy").default(false).notNull(),
+  
+  // Metadata
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  createdBy: int("createdBy"), // User ID of curator
+});
+
+export type Wine = typeof wines.$inferSelect;
+export type InsertWine = typeof wines.$inferInsert;
+
+/**
+ * Purchase links for wines
+ */
+export const purchaseLinks = mysqlTable("purchaseLinks", {
+  id: int("id").autoincrement().primaryKey(),
+  wineId: int("wineId").notNull(),
+  storeName: varchar("storeName", { length: 255 }).notNull(),
+  url: text("url").notNull(),
+  price: decimal("price", { precision: 10, scale: 2 }),
+  observation: text("observation"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type PurchaseLink = typeof purchaseLinks.$inferSelect;
+export type InsertPurchaseLink = typeof purchaseLinks.$inferInsert;

@@ -1,0 +1,62 @@
+# Project TODO
+
+## Setup e Configuração
+- [x] Configurar tema de cores (burgundy/vinho)
+- [x] Configurar banco de dados com modelo Wine
+- [x] Configurar modelo PurchaseLink
+
+## Catálogo Público (Home)
+- [x] Tela Home com grid de cards de vinhos
+- [x] Card de vinho com foto, nota, custo-benefício
+- [x] Selo "Melhor Compra" nos cards elegíveis
+- [x] Toggle "Melhores Compras" no topo
+- [x] Chips de filtro por estilo (Tinto, Branco, Rosé, Espumante)
+
+## Página de Detalhes do Vinho
+- [x] Hero image com foto do rótulo
+- [x] Badge de nota com legenda
+- [x] Custo-benefício visual (5 ícones)
+- [x] Seção "Por que vale a pena"
+- [x] Harmonizações sugeridas
+- [x] Quando beber (agora/guardar)
+- [x] Lista de links "Onde Comprar"
+- [x] Informações técnicas (país, região, uva, safra)
+
+## Filtros
+- [x] Bottom sheet de filtros
+- [x] Filtro por nota mínima (80+, 85+, 90+)
+- [x] Filtro por custo-benefício (4+, 5)
+- [x] Filtro por faixa de preço
+- [x] Filtro por país/região
+- [x] Filtro por uva (em "mais filtros")
+
+## Painel Admin
+- [x] Tab Admin (visível apenas para curador logado)
+- [x] Lista de vinhos cadastrados
+- [x] Botão adicionar vinho
+- [x] Editar vinho existente
+- [x] Excluir vinho
+
+## Formulário de Cadastro/Edição
+- [x] Upload de foto do rótulo (via URL)
+- [x] Campos básicos (nome, produtor, safra, país, região, uvas, estilo)
+- [x] Campo de preço de referência
+- [x] Subcritérios de Aparência (Limpidez 0-2, Cor 0-2, Aspecto 0-1)
+- [x] Subcritérios de Aromas (Intensidade 0-8, Complexidade 0-10, Qualidade 0-7)
+- [x] Subcritérios de Paladar (Ataque 0-8, Estrutura 0-12, Intensidade 0-10, Persistência 0-10)
+- [x] Subcritérios de Harmonia (Equilíbrio 0-8, Elegância 0-6, Integração 0-6)
+- [x] Subcritérios de Potencial (Tipicidade 0-5, Guarda 0-5)
+- [x] Cálculo automático da Nota Final
+- [x] Validação de limites máximos por subcritério
+- [x] Campo Custo-Benefício (1-5)
+- [x] Campos de comentários (curto e longo)
+- [ ] Lista dinâmica de links de compra
+
+## Autenticação
+- [x] Login para admin/curador
+- [x] Proteção de rotas admin
+- [x] Logout
+
+## Branding
+- [x] Gerar logo do app
+- [x] Configurar app.config.ts com nome e logo

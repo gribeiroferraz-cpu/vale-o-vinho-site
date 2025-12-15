@@ -1,278 +1,467 @@
 import { Image } from "expo-image";
-import { useRouter, Link } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Platform, Pressable, StyleSheet } from "react-native";
+import { useRouter } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  Dimensions,
+  FlatList,
+  Pressable,
+  RefreshControl,
+  StyleSheet,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { HelloWave } from "@/components/hello-wave";
-import ParallaxScrollView from "@/components/parallax-scroll-view";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { getLoginUrl } from "@/constants/oauth";
-import { useAuth } from "@/hooks/use-auth";
+import { IconSymbol } from "@/components/ui/icon-symbol";
+import { Colors, BorderRadius, Spacing, getScoreClassification, WineStyleLabels } from "@/constants/theme";
+import { useColorScheme } from "@/hooks/use-color-scheme";
+import { trpc } from "@/lib/trpc";
+import { FilterSheet, FilterState } from "@/components/filter-sheet";
+
+const { width } = Dimensions.get("window");
+const CARD_WIDTH = (width - Spacing.lg * 3) / 2;
+
+type WineStyle = "tinto" | "branco" | "rose" | "espumante";
+
+const STYLE_FILTERS: { key: WineStyle | "all"; label: string }[] = [
+  { key: "all", label: "Todos" },
+  { key: "tinto", label: "Tinto" },
+  { key: "branco", label: "Branco" },
+  { key: "rose", label: "Rosé" },
+  { key: "espumante", label: "Espumante" },
+];
 
 export default function HomeScreen() {
-  const { user, loading, isAuthenticated, logout } = useAuth();
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme ?? "light"];
 
-  useEffect(() => {
-    console.log("[HomeScreen] Auth state:", {
-      hasUser: !!user,
-      loading,
-      isAuthenticated,
-      user: user ? { id: user.id, openId: user.openId, name: user.name, email: user.email } : null,
-    });
-  }, [user, loading, isAuthenticated]);
+  const [bestBuyOnly, setBestBuyOnly] = useState(false);
+  const [selectedStyle, setSelectedStyle] = useState<WineStyle | "all">("all");
+  const [showFilters, setShowFilters] = useState(false);
+  const [advancedFilters, setAdvancedFilters] = useState<FilterState>({});
 
-  const handleLogin = async () => {
-    try {
-      console.log("[Auth] Login button clicked");
-      setIsLoggingIn(true);
-      const loginUrl = getLoginUrl();
-      console.log("[Auth] Generated login URL:", loginUrl);
+  const { data: wines, isLoading, refetch, isRefetching } = trpc.wines.list.useQuery({
+    bestBuyOnly: bestBuyOnly || undefined,
+    style: selectedStyle === "all" ? undefined : selectedStyle,
+    minScore: advancedFilters.minScore,
+    minCostBenefit: advancedFilters.minCostBenefit,
+    minPrice: advancedFilters.minPrice,
+    maxPrice: advancedFilters.maxPrice,
+    country: advancedFilters.country,
+  });
 
-      // On web, use direct redirect in same tab
-      // On mobile, use WebBrowser to open OAuth in a separate context
-      if (Platform.OS === "web") {
-        console.log("[Auth] Web platform: redirecting to OAuth in same tab...");
-        window.location.href = loginUrl;
-        return;
-      }
+  const { data: countries = [] } = trpc.wines.countries.useQuery();
+  const { data: regions = [] } = trpc.wines.regions.useQuery();
 
-      // Mobile: Open OAuth URL in browser
-      // The OAuth server will redirect to our deep link (manusapp://oauth/callback?code=...&state=...)
-      console.log("[Auth] Opening OAuth URL in browser...");
-      const result = await WebBrowser.openAuthSessionAsync(
-        loginUrl,
-        undefined, // Deep link is already configured in getLoginUrl, so no need to specify here
-        {
-          preferEphemeralSession: false,
-          showInRecents: true,
-        },
-      );
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (advancedFilters.minScore) count++;
+    if (advancedFilters.minCostBenefit) count++;
+    if (advancedFilters.minPrice || advancedFilters.maxPrice) count++;
+    if (advancedFilters.country) count++;
+    return count;
+  }, [advancedFilters]);
 
-      console.log("[Auth] WebBrowser result:", result);
-      if (result.type === "cancel") {
-        console.log("[Auth] OAuth cancelled by user");
-      } else if (result.type === "dismiss") {
-        console.log("[Auth] OAuth dismissed");
-      } else if (result.type === "success" && result.url) {
-        console.log("[Auth] OAuth session successful, navigating to callback:", result.url);
-        // Extract code and state from the URL
-        try {
-          // Parse the URL - it might be exp:// or a regular URL
-          let url: URL;
-          if (result.url.startsWith("exp://") || result.url.startsWith("exps://")) {
-            // For exp:// URLs, we need to parse them differently
-            // Format: exp://192.168.31.156:8081/--/oauth/callback?code=...&state=...
-            const urlStr = result.url.replace(/^exp(s)?:\/\//, "http://");
-            url = new URL(urlStr);
-          } else {
-            url = new URL(result.url);
-          }
+  const handleWinePress = useCallback((wineId: number) => {
+    router.push({ pathname: "/wine/[id]", params: { id: wineId.toString() } } as any);
+  }, [router]);
 
-          const code = url.searchParams.get("code");
-          const state = url.searchParams.get("state");
-          const error = url.searchParams.get("error");
+  const renderWineCard = useCallback(({ item }: { item: NonNullable<typeof wines>[0] }) => {
+    const { label: scoreLabel, colorKey } = getScoreClassification(item.finalScore);
+    const scoreColor = colors[colorKey];
 
-          console.log("[Auth] Extracted params from callback URL:", {
-            code: code?.substring(0, 20) + "...",
-            state: state?.substring(0, 20) + "...",
-            error,
-          });
+    return (
+      <Pressable
+        style={[styles.card, { backgroundColor: colors.card }]}
+        onPress={() => handleWinePress(item.id)}
+      >
+        {item.isBestBuy && (
+          <View style={[styles.bestBuyBadge, { backgroundColor: colors.gold }]}>
+            <ThemedText style={styles.bestBuyText}>Melhor Compra</ThemedText>
+          </View>
+        )}
+        
+        <View style={styles.imageContainer}>
+          {item.imageUrl ? (
+            <Image
+              source={{ uri: item.imageUrl }}
+              style={styles.wineImage}
+              contentFit="contain"
+            />
+          ) : (
+            <View style={[styles.imagePlaceholder, { backgroundColor: colors.elevated }]}>
+              <IconSymbol name="wineglass.fill" size={40} color={colors.textDisabled} />
+            </View>
+          )}
+        </View>
 
-          if (error) {
-            console.error("[Auth] OAuth error in callback:", error);
-            return;
-          }
+        <View style={styles.cardContent}>
+          <View style={[styles.scoreBadge, { borderColor: scoreColor }]}>
+            <ThemedText style={[styles.scoreNumber, { color: scoreColor }]}>
+              {item.finalScore}
+            </ThemedText>
+          </View>
+          <ThemedText style={[styles.scoreLabel, { color: scoreColor }]} numberOfLines={1}>
+            {scoreLabel}
+          </ThemedText>
 
-          if (code && state) {
-            // Navigate to callback route with params
-            console.log("[Auth] Navigating to callback route with params...");
-            router.push({
-              pathname: "/oauth/callback" as any,
-              params: { code, state },
-            });
-          } else {
-            console.error("[Auth] Missing code or state in callback URL");
-          }
-        } catch (err) {
-          console.error("[Auth] Failed to parse callback URL:", err, result.url);
-          // Fallback: try parsing with regex
-          const codeMatch = result.url.match(/[?&]code=([^&]+)/);
-          const stateMatch = result.url.match(/[?&]state=([^&]+)/);
+          <ThemedText style={styles.wineName} numberOfLines={2}>
+            {item.name}
+          </ThemedText>
+          
+          <ThemedText style={[styles.wineProducer, { color: colors.textSecondary }]} numberOfLines={1}>
+            {item.producer}
+          </ThemedText>
 
-          if (codeMatch && stateMatch) {
-            const code = decodeURIComponent(codeMatch[1]);
-            const state = decodeURIComponent(stateMatch[1]);
-            console.log("[Auth] Fallback: extracted params via regex, navigating...");
-            router.push({
-              pathname: "/oauth/callback" as any,
-              params: { code, state },
-            });
-          } else {
-            console.error("[Auth] Could not extract code/state from URL");
-          }
-        }
-      }
-    } catch (error) {
-      console.error("[Auth] Login error:", error);
-    } finally {
-      setIsLoggingIn(false);
-    }
-  };
+          <View style={styles.costBenefitRow}>
+            {[1, 2, 3, 4, 5].map((i) => (
+              <IconSymbol
+                key={i}
+                name={i <= item.costBenefit ? "star.fill" : "star"}
+                size={14}
+                color={i <= item.costBenefit ? colors.gold : colors.textDisabled}
+              />
+            ))}
+          </View>
+
+          {item.referencePrice && (
+            <ThemedText style={[styles.price, { color: colors.textSecondary }]}>
+              R$ {parseFloat(item.referencePrice).toFixed(2)}
+            </ThemedText>
+          )}
+        </View>
+      </Pressable>
+    );
+  }, [colors, handleWinePress]);
 
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
-      headerImage={
-        <Image
-          source={require("@/assets/images/partial-react-logo.png")}
-          style={styles.reactLogo}
-        />
-      }
-    >
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.authContainer}>
-        {loading ? (
-          <ActivityIndicator />
-        ) : isAuthenticated && user ? (
-          <ThemedView style={styles.userInfo}>
-            <ThemedText type="subtitle">Logged in as</ThemedText>
-            <ThemedText type="defaultSemiBold">{user.name || user.email || user.openId}</ThemedText>
-            <Pressable onPress={logout} style={styles.logoutButton}>
-              <ThemedText style={styles.logoutText}>Logout</ThemedText>
-            </Pressable>
-          </ThemedView>
-        ) : (
-          <Pressable
-            onPress={handleLogin}
-            disabled={isLoggingIn}
-            style={[styles.loginButton, isLoggingIn && styles.loginButtonDisabled]}
+    <ThemedView style={styles.container}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, Spacing.lg) }]}>
+        <ThemedText type="title" style={styles.headerTitle}>Wine Curator</ThemedText>
+        
+        {/* Best Buy Toggle */}
+        <Pressable
+          style={[
+            styles.bestBuyToggle,
+            { 
+              backgroundColor: bestBuyOnly ? colors.tint : colors.elevated,
+              borderColor: bestBuyOnly ? colors.tint : colors.border,
+            }
+          ]}
+          onPress={() => setBestBuyOnly(!bestBuyOnly)}
+        >
+          <IconSymbol 
+            name="star.fill" 
+            size={16} 
+            color={bestBuyOnly ? "#FFFFFF" : colors.gold} 
+          />
+          <ThemedText 
+            style={[
+              styles.bestBuyToggleText, 
+              { color: bestBuyOnly ? "#FFFFFF" : colors.text }
+            ]}
           >
-            {isLoggingIn ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <ThemedText style={styles.loginText}>Login</ThemedText>
+            Melhores Compras
+          </ThemedText>
+        </Pressable>
+
+        {/* Style Filter Chips */}
+        <View style={styles.filterRow}>
+          <FlatList
+            horizontal
+            data={STYLE_FILTERS}
+            keyExtractor={(item) => item.key}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterChips}
+            renderItem={({ item }) => (
+              <Pressable
+                style={[
+                  styles.filterChip,
+                  {
+                    backgroundColor: selectedStyle === item.key ? colors.tint : colors.elevated,
+                    borderColor: selectedStyle === item.key ? colors.tint : colors.border,
+                  }
+                ]}
+                onPress={() => setSelectedStyle(item.key)}
+              >
+                <ThemedText
+                  style={[
+                    styles.filterChipText,
+                    { color: selectedStyle === item.key ? "#FFFFFF" : colors.text }
+                  ]}
+                >
+                  {item.label}
+                </ThemedText>
+              </Pressable>
+            )}
+          />
+          <Pressable
+            style={[
+              styles.filterButton,
+              { 
+                backgroundColor: activeFilterCount > 0 ? colors.tint : colors.elevated,
+                borderColor: activeFilterCount > 0 ? colors.tint : colors.border,
+              }
+            ]}
+            onPress={() => setShowFilters(true)}
+          >
+            <IconSymbol 
+              name="slider.horizontal.3" 
+              size={18} 
+              color={activeFilterCount > 0 ? "#FFFFFF" : colors.text} 
+            />
+            {activeFilterCount > 0 && (
+              <View style={[styles.filterBadge, { backgroundColor: "#FFFFFF" }]}>
+                <ThemedText style={[styles.filterBadgeText, { color: colors.tint }]}>
+                  {activeFilterCount}
+                </ThemedText>
+              </View>
             )}
           </Pressable>
-        )}
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{" "}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: "cmd + d",
-              android: "cmd + m",
-              web: "F12",
-            })}
-          </ThemedText>{" "}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert("Action pressed")} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert("Share pressed")}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert("Delete pressed")}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+        </View>
+      </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{" "}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{" "}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{" "}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <FilterSheet
+        visible={showFilters}
+        onClose={() => setShowFilters(false)}
+        filters={advancedFilters}
+        onApply={setAdvancedFilters}
+        countries={countries}
+        regions={regions}
+      />
+
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={colors.tint} />
+        </View>
+      ) : wines && wines.length > 0 ? (
+        <FlatList
+          data={wines}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={renderWineCard}
+          numColumns={2}
+          columnWrapperStyle={styles.row}
+          contentContainerStyle={[
+            styles.listContent,
+            { paddingBottom: insets.bottom + Spacing.lg }
+          ]}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={refetch}
+              tintColor={colors.tint}
+            />
+          }
+        />
+      ) : (
+        <View style={styles.emptyContainer}>
+          <IconSymbol name="wineglass" size={64} color={colors.textDisabled} />
+          <ThemedText style={[styles.emptyText, { color: colors.textSecondary }]}>
+            Nenhum vinho encontrado
+          </ThemedText>
+          <ThemedText style={[styles.emptySubtext, { color: colors.textDisabled }]}>
+            {bestBuyOnly 
+              ? "Tente desativar o filtro de Melhores Compras" 
+              : "Os vinhos aparecerão aqui após serem cadastrados"}
+          </ThemedText>
+        </View>
+      )}
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: {
+    flex: 1,
+  },
+  header: {
+    paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing.md,
+  },
+  headerTitle: {
+    marginBottom: Spacing.md,
+  },
+  bestBuyToggle: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    alignSelf: "flex-start",
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.full,
+    borderWidth: 1,
+    marginBottom: Spacing.md,
+    gap: Spacing.xs,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: "absolute",
-  },
-  authContainer: {
-    marginBottom: 16,
-    padding: 16,
-    borderRadius: 8,
-    backgroundColor: "rgba(0, 0, 0, 0.05)",
-  },
-  userInfo: {
-    gap: 8,
-    alignItems: "center",
-  },
-  loginButton: {
-    backgroundColor: "#007AFF",
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: 44,
-  },
-  loginButtonDisabled: {
-    opacity: 0.6,
-  },
-  loginText: {
-    color: "#fff",
-    fontSize: 16,
+  bestBuyToggleText: {
+    fontSize: 14,
     fontWeight: "600",
+    lineHeight: 20,
   },
-  logoutButton: {
-    marginTop: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 6,
-    backgroundColor: "rgba(255, 59, 48, 0.1)",
+  filterRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
   },
-  logoutText: {
-    color: "#FF3B30",
+  filterChips: {
+    flex: 1,
+    gap: Spacing.sm,
+  },
+  filterButton: {
+    width: 44,
+    height: 36,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    position: "relative",
+  },
+  filterBadge: {
+    position: "absolute",
+    top: -4,
+    right: -4,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  filterBadgeText: {
+    fontSize: 10,
+    fontWeight: "700",
+    lineHeight: 14,
+  },
+  filterChip: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.full,
+    borderWidth: 1,
+  },
+  filterChipText: {
     fontSize: 14,
     fontWeight: "500",
+    lineHeight: 20,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  listContent: {
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.md,
+  },
+  row: {
+    justifyContent: "space-between",
+    marginBottom: Spacing.lg,
+  },
+  card: {
+    width: CARD_WIDTH,
+    borderRadius: BorderRadius.md,
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  bestBuyBadge: {
+    position: "absolute",
+    top: Spacing.sm,
+    left: Spacing.sm,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+    borderRadius: BorderRadius.sm,
+    zIndex: 1,
+  },
+  bestBuyText: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: "#FFFFFF",
+    lineHeight: 14,
+  },
+  imageContainer: {
+    width: "100%",
+    aspectRatio: 3 / 4,
+    backgroundColor: "#F5F5F5",
+  },
+  wineImage: {
+    width: "100%",
+    height: "100%",
+  },
+  imagePlaceholder: {
+    width: "100%",
+    height: "100%",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  cardContent: {
+    padding: Spacing.md,
+    alignItems: "center",
+  },
+  scoreBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 2,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: Spacing.xs,
+  },
+  scoreNumber: {
+    fontSize: 16,
+    fontWeight: "700",
+    lineHeight: 20,
+  },
+  scoreLabel: {
+    fontSize: 12,
+    fontWeight: "600",
+    marginBottom: Spacing.sm,
+    lineHeight: 16,
+  },
+  wineName: {
+    fontSize: 14,
+    fontWeight: "600",
+    textAlign: "center",
+    marginBottom: Spacing.xs,
+    lineHeight: 20,
+  },
+  wineProducer: {
+    fontSize: 12,
+    textAlign: "center",
+    marginBottom: Spacing.sm,
+    lineHeight: 16,
+  },
+  costBenefitRow: {
+    flexDirection: "row",
+    gap: 2,
+    marginBottom: Spacing.xs,
+  },
+  price: {
+    fontSize: 12,
+    fontWeight: "500",
+    lineHeight: 16,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: Spacing.xl,
+  },
+  emptyText: {
+    fontSize: 18,
+    fontWeight: "600",
+    marginTop: Spacing.lg,
+    lineHeight: 24,
+  },
+  emptySubtext: {
+    fontSize: 14,
+    textAlign: "center",
+    marginTop: Spacing.sm,
+    lineHeight: 20,
   },
 });

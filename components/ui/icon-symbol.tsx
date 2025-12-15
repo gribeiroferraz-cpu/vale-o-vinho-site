@@ -54,6 +54,14 @@ const MAPPING = {
   
   // Food pairing icons
   "fork.knife": "restaurant",
+  "leaf.fill": "eco",
+  "flame.fill": "local-fire-department",
+  
+  // Recipe icons
+  "book.fill": "menu-book",
+  "list.bullet": "list",
+  "timer": "timer",
+  "person.2.fill": "people",
   
   // Camera/Image
   "camera.fill": "camera-alt",

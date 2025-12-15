@@ -98,6 +98,9 @@ export const wines = mysqlTable("wines", {
   // Pairing suggestions (JSON array)
   pairings: json("pairings").$type<string[]>(),
   
+  // Occasions (JSON array) - jantar entre amigos, levar para jantar, churrasco, etc.
+  occasions: json("occasions").$type<string[]>(),
+  
   // When to drink
   drinkNow: boolean("drinkNow").default(true).notNull(),
   canAge: boolean("canAge").default(false).notNull(),
@@ -130,3 +133,61 @@ export const purchaseLinks = mysqlTable("purchaseLinks", {
 
 export type PurchaseLink = typeof purchaseLinks.$inferSelect;
 export type InsertPurchaseLink = typeof purchaseLinks.$inferInsert;
+
+/**
+ * Recipe difficulty levels
+ */
+export type RecipeDifficulty = "facil" | "medio" | "dificil";
+
+/**
+ * Recipes table - tested recipes with wine pairings
+ */
+export const recipes = mysqlTable("recipes", {
+  id: int("id").autoincrement().primaryKey(),
+  
+  // Basic info
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"), // Brief description
+  
+  // Recipe details
+  ingredients: json("ingredients").$type<string[]>().notNull(), // List of ingredients
+  steps: json("steps").$type<string[]>().notNull(), // Step by step instructions
+  
+  // Time and difficulty
+  prepTime: int("prepTime").notNull(), // Preparation time in minutes
+  cookTime: int("cookTime").notNull(), // Cooking time in minutes
+  difficulty: mysqlEnum("difficulty", ["facil", "medio", "dificil"]).default("medio").notNull(),
+  servings: int("servings").default(4).notNull(), // Number of servings
+  
+  // Categorization
+  category: varchar("category", { length: 100 }).notNull(), // carnes, peixes, massas, etc.
+  mainIngredient: varchar("mainIngredient", { length: 100 }).notNull(), // Main ingredient for filtering
+  
+  // Image
+  imageUrl: text("imageUrl"),
+  
+  // Tips
+  tips: text("tips"), // Optional cooking tips
+  
+  // Metadata
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  createdBy: int("createdBy"), // User ID of curator
+});
+
+export type Recipe = typeof recipes.$inferSelect;
+export type InsertRecipe = typeof recipes.$inferInsert;
+
+/**
+ * Recipe-Wine pairings - links recipes to recommended wines
+ */
+export const recipeWines = mysqlTable("recipeWines", {
+  id: int("id").autoincrement().primaryKey(),
+  recipeId: int("recipeId").notNull(),
+  wineId: int("wineId").notNull(),
+  note: text("note"), // Optional note about why this wine works
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type RecipeWine = typeof recipeWines.$inferSelect;
+export type InsertRecipeWine = typeof recipeWines.$inferInsert;

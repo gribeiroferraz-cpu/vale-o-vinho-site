@@ -141,7 +141,7 @@ export default function HomeScreen() {
   return (
     <ThemedView style={styles.container}>
       <View style={[styles.header, { paddingTop: Math.max(insets.top, Spacing.lg) }]}>
-        <ThemedText type="title" style={styles.headerTitle}>Wine Curator</ThemedText>
+        <ThemedText type="title" style={styles.headerTitle}>Vale o Vinho</ThemedText>
         
         {/* Best Buy Toggle */}
         <Pressable

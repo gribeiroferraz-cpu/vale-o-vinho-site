@@ -381,3 +381,182 @@ export async function getRegions() {
   const result = await db.selectDistinct({ region: wines.region }).from(wines).where(isNotNull(wines.region));
   return result.map(r => r.region).filter(Boolean) as string[];
 }
+
+
+// ==================== RECIPE QUERIES ====================
+
+import { recipes, recipeWines, InsertRecipe, InsertRecipeWine } from "../drizzle/schema";
+
+export interface RecipeFilters {
+  category?: string;
+  mainIngredient?: string;
+  difficulty?: "facil" | "medio" | "dificil";
+  search?: string;
+}
+
+/**
+ * Get all recipes with optional filters
+ */
+export async function getRecipes(filters?: RecipeFilters) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const conditions = [];
+
+  if (filters?.category) {
+    conditions.push(eq(recipes.category, filters.category));
+  }
+  if (filters?.mainIngredient) {
+    conditions.push(like(recipes.mainIngredient, `%${filters.mainIngredient}%`));
+  }
+  if (filters?.difficulty) {
+    conditions.push(eq(recipes.difficulty, filters.difficulty));
+  }
+  if (filters?.search) {
+    conditions.push(
+      or(
+        like(recipes.name, `%${filters.search}%`),
+        like(recipes.description, `%${filters.search}%`)
+      )
+    );
+  }
+
+  const query = conditions.length > 0
+    ? db.select().from(recipes).where(and(...conditions)).orderBy(desc(recipes.createdAt))
+    : db.select().from(recipes).orderBy(desc(recipes.createdAt));
+
+  return query;
+}
+
+/**
+ * Get a single recipe by ID
+ */
+export async function getRecipeById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(recipes).where(eq(recipes.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+/**
+ * Get recipe with recommended wines
+ */
+export async function getRecipeWithWines(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const recipe = await getRecipeById(id);
+  if (!recipe) return undefined;
+
+  // Get wine IDs linked to this recipe
+  const wineLinks = await db.select().from(recipeWines).where(eq(recipeWines.recipeId, id));
+  
+  // Get full wine data for each linked wine
+  const recommendedWines = [];
+  for (const link of wineLinks) {
+    const wine = await getWineById(link.wineId);
+    if (wine) {
+      recommendedWines.push({ ...wine, pairingNote: link.note });
+    }
+  }
+
+  return { ...recipe, recommendedWines };
+}
+
+/**
+ * Create a new recipe
+ */
+export async function createRecipe(data: Omit<InsertRecipe, 'id' | 'createdAt' | 'updatedAt'>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(recipes).values(data);
+  return result[0].insertId;
+}
+
+/**
+ * Update a recipe
+ */
+export async function updateRecipe(id: number, data: Partial<InsertRecipe>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(recipes).set(data).where(eq(recipes.id, id));
+}
+
+/**
+ * Delete a recipe and its wine links
+ */
+export async function deleteRecipe(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Delete wine links first
+  await db.delete(recipeWines).where(eq(recipeWines.recipeId, id));
+  // Delete recipe
+  await db.delete(recipes).where(eq(recipes.id, id));
+}
+
+/**
+ * Link a wine to a recipe
+ */
+export async function linkWineToRecipe(data: Omit<InsertRecipeWine, 'id' | 'createdAt'>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(recipeWines).values(data);
+  return result[0].insertId;
+}
+
+/**
+ * Unlink a wine from a recipe
+ */
+export async function unlinkWineFromRecipe(recipeId: number, wineId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.delete(recipeWines).where(
+    and(eq(recipeWines.recipeId, recipeId), eq(recipeWines.wineId, wineId))
+  );
+}
+
+/**
+ * Get unique recipe categories
+ */
+export async function getRecipeCategories() {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db.selectDistinct({ category: recipes.category }).from(recipes);
+  return result.map(r => r.category);
+}
+
+/**
+ * Get wines by pairing (ingredient/dish)
+ */
+export async function getWinesByPairing(pairing: string) {
+  const db = await getDb();
+  if (!db) return [];
+
+  // Search for wines that have this pairing in their pairings array
+  const result = await db.select().from(wines).where(
+    sql`JSON_SEARCH(${wines.pairings}, 'one', ${`%${pairing}%`}) IS NOT NULL`
+  ).orderBy(desc(wines.finalScore));
+
+  return result;
+}
+
+/**
+ * Get wines by occasion
+ */
+export async function getWinesByOccasion(occasion: string) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db.select().from(wines).where(
+    sql`JSON_SEARCH(${wines.occasions}, 'one', ${`%${occasion}%`}) IS NOT NULL`
+  ).orderBy(desc(wines.finalScore));
+
+  return result;
+}

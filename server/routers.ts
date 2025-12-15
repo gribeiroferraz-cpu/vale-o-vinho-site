@@ -51,8 +51,33 @@ const wineInputSchema = z.object({
   shortComment: z.string().nullable().optional(),
   longComment: z.string().nullable().optional(),
   pairings: z.array(z.string()).nullable().optional(),
+  occasions: z.array(z.string()).nullable().optional(),
   drinkNow: z.boolean().optional(),
   canAge: z.boolean().optional(),
+});
+
+// Recipe input schema
+const recipeInputSchema = z.object({
+  name: z.string().min(1).max(255),
+  description: z.string().nullable().optional(),
+  ingredients: z.array(z.string()),
+  steps: z.array(z.string()),
+  prepTime: z.number().int().min(0),
+  cookTime: z.number().int().min(0),
+  difficulty: z.enum(["facil", "medio", "dificil"]),
+  servings: z.number().int().min(1).optional(),
+  category: z.string().min(1).max(100),
+  mainIngredient: z.string().min(1).max(100),
+  imageUrl: z.string().nullable().optional(),
+  tips: z.string().nullable().optional(),
+});
+
+// Recipe filters schema
+const recipeFiltersSchema = z.object({
+  category: z.string().optional(),
+  mainIngredient: z.string().optional(),
+  difficulty: z.enum(["facil", "medio", "dificil"]).optional(),
+  search: z.string().optional(),
 });
 
 // Purchase link input schema
@@ -200,6 +225,113 @@ export const appRouter = router({
         }
         await db.deletePurchaseLink(input.id);
         return { success: true };
+      }),
+  }),
+
+  // Recipe routes
+  recipes: router({
+    // Public: List recipes with filters
+    list: publicProcedure
+      .input(recipeFiltersSchema.optional())
+      .query(({ input }) => {
+        return db.getRecipes(input);
+      }),
+
+    // Public: Get single recipe with recommended wines
+    get: publicProcedure
+      .input(z.object({ id: z.number().int() }))
+      .query(({ input }) => {
+        return db.getRecipeWithWines(input.id);
+      }),
+
+    // Public: Get unique categories
+    categories: publicProcedure.query(() => {
+      return db.getRecipeCategories();
+    }),
+
+    // Protected: Create recipe (admin only)
+    create: protectedProcedure
+      .input(recipeInputSchema)
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized: Admin access required");
+        }
+        const id = await db.createRecipe({
+          ...input,
+          createdBy: ctx.user.id,
+        });
+        return { id };
+      }),
+
+    // Protected: Update recipe (admin only)
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number().int(),
+        data: recipeInputSchema.partial(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized: Admin access required");
+        }
+        await db.updateRecipe(input.id, input.data);
+        return { success: true };
+      }),
+
+    // Protected: Delete recipe (admin only)
+    delete: protectedProcedure
+      .input(z.object({ id: z.number().int() }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized: Admin access required");
+        }
+        await db.deleteRecipe(input.id);
+        return { success: true };
+      }),
+
+    // Protected: Link wine to recipe (admin only)
+    linkWine: protectedProcedure
+      .input(z.object({
+        recipeId: z.number().int(),
+        wineId: z.number().int(),
+        note: z.string().nullable().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized: Admin access required");
+        }
+        const id = await db.linkWineToRecipe(input);
+        return { id };
+      }),
+
+    // Protected: Unlink wine from recipe (admin only)
+    unlinkWine: protectedProcedure
+      .input(z.object({
+        recipeId: z.number().int(),
+        wineId: z.number().int(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized: Admin access required");
+        }
+        await db.unlinkWineFromRecipe(input.recipeId, input.wineId);
+        return { success: true };
+      }),
+  }),
+
+  // Harmonization routes
+  harmonization: router({
+    // Public: Get wines by pairing (ingredient/dish)
+    byPairing: publicProcedure
+      .input(z.object({ pairing: z.string() }))
+      .query(({ input }) => {
+        return db.getWinesByPairing(input.pairing);
+      }),
+
+    // Public: Get wines by occasion
+    byOccasion: publicProcedure
+      .input(z.object({ occasion: z.string() }))
+      .query(({ input }) => {
+        return db.getWinesByOccasion(input.occasion);
       }),
   }),
 });

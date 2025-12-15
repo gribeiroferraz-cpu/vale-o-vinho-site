@@ -30,15 +30,50 @@ export default function AdminScreen() {
   const isAdmin = isAuthenticated && user?.role === "admin";
 
   const { data: wines, isLoading, refetch, isRefetching } = trpc.wines.list.useQuery();
+  const { data: recipes, refetch: refetchRecipes } = trpc.recipes.list.useQuery({});
   const deleteMutation = trpc.wines.delete.useMutation({
     onSuccess: () => {
       refetch();
+    },
+  });
+  const deleteRecipeMutation = trpc.recipes.delete.useMutation({
+    onSuccess: () => {
+      refetchRecipes();
     },
   });
 
   const handleAddWine = useCallback(() => {
     router.push("/admin/wine-form" as any);
   }, [router]);
+
+  const handleAddRecipe = useCallback(() => {
+    router.push("/admin/recipe-form" as any);
+  }, [router]);
+
+  const handleEditRecipe = useCallback((recipeId: number) => {
+    router.push({ pathname: "/admin/recipe-form", params: { id: recipeId.toString() } } as any);
+  }, [router]);
+
+  const handleDeleteRecipe = useCallback((recipeId: number, recipeName: string) => {
+    Alert.alert(
+      "Excluir Receita",
+      `Tem certeza que deseja excluir "${recipeName}"?`,
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Excluir",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteRecipeMutation.mutateAsync({ id: recipeId });
+            } catch (error) {
+              Alert.alert("Erro", "Não foi possível excluir a receita.");
+            }
+          },
+        },
+      ]
+    );
+  }, [deleteRecipeMutation]);
 
   const handleEditWine = useCallback((wineId: number) => {
     router.push({ pathname: "/admin/wine-form", params: { id: wineId.toString() } } as any);
@@ -164,13 +199,22 @@ export default function AdminScreen() {
           </View>
         </View>
 
-        <Pressable
-          style={[styles.addButton, { backgroundColor: colors.tint }]}
-          onPress={handleAddWine}
-        >
-          <IconSymbol name="plus" size={20} color="#FFFFFF" />
-          <ThemedText style={styles.addButtonText}>Adicionar Vinho</ThemedText>
-        </Pressable>
+        <View style={styles.addButtonsRow}>
+          <Pressable
+            style={[styles.addButton, { backgroundColor: colors.tint, flex: 1 }]}
+            onPress={handleAddWine}
+          >
+            <IconSymbol name="plus" size={20} color="#FFFFFF" />
+            <ThemedText style={styles.addButtonText}>Vinho</ThemedText>
+          </Pressable>
+          <Pressable
+            style={[styles.addButton, { backgroundColor: colors.success, flex: 1 }]}
+            onPress={handleAddRecipe}
+          >
+            <IconSymbol name="plus" size={20} color="#FFFFFF" />
+            <ThemedText style={styles.addButtonText}>Receita</ThemedText>
+          </Pressable>
+        </View>
       </View>
 
       {isLoading ? (
@@ -245,6 +289,10 @@ const styles = StyleSheet.create({
   statLabel: {
     fontSize: 12,
     lineHeight: 16,
+  },
+  addButtonsRow: {
+    flexDirection: "row",
+    gap: Spacing.sm,
   },
   addButton: {
     flexDirection: "row",

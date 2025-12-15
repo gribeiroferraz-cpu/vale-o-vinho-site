@@ -60,3 +60,23 @@
 ## Branding
 - [x] Gerar logo do app
 - [x] Configurar app.config.ts com nome e logo
+
+## Rebranding
+- [x] Renomear app para "Vale o Vinho"
+- [x] Gerar novo logo
+- [x] Atualizar app.config.ts
+
+## Harmonização e Ocasiões
+- [x] Adicionar campo de ocasiões aos vinhos (jantar entre amigos, levar para jantar, churrasco, etc.)
+- [x] Criar tela de Harmonizações
+- [x] Filtro por prato/ingrediente principal
+- [x] Exibir vinhos com selo "Vale o Vinho para esse prato"
+- [x] Lista de categorias de pratos (carnes, peixes, massas, queijos, etc.)
+
+## Receitas Testadas
+- [x] Criar modelo de Receita no banco de dados
+- [x] Campos: nome, ingredientes, passo a passo, tempo de preparo, dificuldade
+- [x] Vinculação de vinhos recomendados para cada receita
+- [x] Criar tela de listagem de receitas
+- [x] Criar tela de detalhes da receita
+- [x] Criar formulário admin para cadastro de receitas

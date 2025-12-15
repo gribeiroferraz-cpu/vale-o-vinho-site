@@ -65,6 +65,7 @@ export default function WineFormScreen() {
   const [shortComment, setShortComment] = useState("");
   const [longComment, setLongComment] = useState("");
   const [pairings, setPairings] = useState("");
+  const [occasions, setOccasions] = useState("");
   const [drinkNow, setDrinkNow] = useState(true);
   const [canAge, setCanAge] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -97,6 +98,7 @@ export default function WineFormScreen() {
       setShortComment(existingWine.shortComment || "");
       setLongComment(existingWine.longComment || "");
       setPairings(existingWine.pairings?.join(", ") || "");
+      setOccasions(existingWine.occasions?.join(", ") || "");
       setDrinkNow(existingWine.drinkNow);
       setCanAge(existingWine.canAge);
     }
@@ -133,6 +135,7 @@ export default function WineFormScreen() {
         shortComment: shortComment.trim() || null,
         longComment: longComment.trim() || null,
         pairings: pairings.trim() ? pairings.split(",").map(p => p.trim()).filter(Boolean) : null,
+        occasions: occasions.trim() ? occasions.split(",").map(o => o.trim()).filter(Boolean) : null,
         drinkNow,
         canAge,
       };
@@ -592,6 +595,19 @@ export default function WineFormScreen() {
                 value={pairings}
                 onChangeText={setPairings}
                 placeholder="Carnes vermelhas, Queijos, Massas"
+                placeholderTextColor={colors.textDisabled}
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <ThemedText style={[styles.inputLabel, { color: colors.textSecondary }]}>
+                Ocasiões (separadas por vírgula)
+              </ThemedText>
+              <TextInput
+                style={[styles.textInput, { backgroundColor: colors.elevated, color: colors.text }]}
+                value={occasions}
+                onChangeText={setOccasions}
+                placeholder="Jantar entre amigos, Churrasco, Levar para jantar"
                 placeholderTextColor={colors.textDisabled}
               />
             </View>

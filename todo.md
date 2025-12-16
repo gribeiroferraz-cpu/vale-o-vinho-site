@@ -171,3 +171,7 @@
 
 ## Bug: Erro ao Adicionar Link de Compra
 - [x] Corrigir erro "wineId" faltando na query SQL de inserção
+
+## Melhoria de Layout - Aba Jantares
+- [x] Reduzir altura da área de imagem nos cards de receita
+- [x] Tornar layout mais compacto e proporcional

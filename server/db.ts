@@ -75,6 +75,14 @@ export async function upsertUser(user: InsertUser): Promise<void> {
         // First user becomes admin
         values.role = "admin";
         updateSet.role = "admin";
+      } else {
+        // Check if the existing user is the current user and has default role
+        const currentUser = existingUsers.find(u => u.openId === user.openId);
+        if (currentUser && currentUser.role === "user" && existingUsers.length === 1) {
+          // This is the only user and has default role, upgrade to admin
+          values.role = "admin";
+          updateSet.role = "admin";
+        }
       }
     }
 

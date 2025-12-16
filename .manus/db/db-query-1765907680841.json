@@ -1,0 +1,21 @@
+{
+  "query": "SELECT * FROM users LIMIT 5",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3ZBN7VooiboNALR.root --database DeTUrvpvddMrbN6mKVcX9r --execute SELECT * FROM users LIMIT 5",
+  "rows": [
+    {
+      "id": "1",
+      "openId": "FKG4YCXSiaZxU8DbLGsXAk",
+      "name": "Gabriel Ferraz",
+      "email": "g.ribeiroferraz@gmail.com",
+      "loginMethod": "google",
+      "role": "admin",
+      "createdAt": "2025-12-16 16:46:18",
+      "updatedAt": "2025-12-16 17:53:47",
+      "lastSignedIn": "2025-12-16 17:53:47"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\topenId\tname\temail\tloginMethod\trole\tcreatedAt\tupdatedAt\tlastSignedIn\n1\tFKG4YCXSiaZxU8DbLGsXAk\tGabriel Ferraz\tg.ribeiroferraz@gmail.com\tgoogle\tadmin\t2025-12-16 16:46:18\t2025-12-16 17:53:47\t2025-12-16 17:53:47\n",
+  "stderr": "",
+  "execution_time_ms": 52
+}

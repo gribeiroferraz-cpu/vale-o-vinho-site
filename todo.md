@@ -111,3 +111,8 @@
 - [x] Melhorar cards de Jantares: foto, tempo, vinhos, selo "Funcionou"
 - [x] Garantir blocos obrigatórios no detalhe do vinho
 - [x] Corrigir "Sobre o Wine Curator" para "Sobre o Vale o Vinho"
+
+## Bug Crítico - Autenticação Admin
+- [x] Investigar por que role admin não está sendo atribuído ao primeiro usuário
+- [x] Corrigir lógica de atribuição de role
+- [x] Validar que usuário g.ribeiroferraz@gmail.com recebe role admin

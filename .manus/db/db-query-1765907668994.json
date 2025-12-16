@@ -1,0 +1,17 @@
+{
+  "query": "SELECT id, openId, email, name, role FROM users",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3ZBN7VooiboNALR.root --database DeTUrvpvddMrbN6mKVcX9r --execute SELECT id, openId, email, name, role FROM users",
+  "rows": [
+    {
+      "id": "1",
+      "openId": "FKG4YCXSiaZxU8DbLGsXAk",
+      "email": "g.ribeiroferraz@gmail.com",
+      "name": "Gabriel Ferraz",
+      "role": "admin"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\topenId\temail\tname\trole\n1\tFKG4YCXSiaZxU8DbLGsXAk\tg.ribeiroferraz@gmail.com\tGabriel Ferraz\tadmin\n",
+  "stderr": "",
+  "execution_time_ms": 53
+}

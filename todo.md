@@ -152,3 +152,10 @@
 - [x] Filé de Peixe Branco com Manteiga de Ervas
 - [x] Carpaccio de Carne com Parmesão
 - [x] Tábua de Frios e Queijos
+
+## Upload de Fotos pelo App
+- [x] Criar endpoint de upload de imagens no backend
+- [x] Adicionar botão "Escolher Foto" no formulário de vinho
+- [x] Adicionar botão "Escolher Foto" no formulário de receita
+- [x] Permitir tirar foto com câmera ou escolher da galeria
+- [x] Upload automático e preenchimento do campo URL

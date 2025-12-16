@@ -319,6 +319,37 @@ export const appRouter = router({
       }),
   }),
 
+  // Image upload route
+  upload: router({
+    // Protected: Upload image (admin only)
+    image: protectedProcedure
+      .input(z.object({
+        base64: z.string(),
+        filename: z.string(),
+        contentType: z.string(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized: Admin access required");
+        }
+        
+        const { storagePut } = await import("./storage.js");
+        
+        // Decode base64 to buffer
+        const buffer = Buffer.from(input.base64, "base64");
+        
+        // Generate unique filename
+        const timestamp = Date.now();
+        const ext = input.filename.split(".").pop() || "jpg";
+        const key = `wine_curator/${timestamp}_${Math.random().toString(36).substring(7)}.${ext}`;
+        
+        // Upload to storage
+        const result = await storagePut(key, buffer, input.contentType);
+        
+        return { url: result.url };
+      }),
+  }),
+
   // Harmonization routes
   harmonization: router({
     // Public: Get wines by pairing (ingredient/dish)

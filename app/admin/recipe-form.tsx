@@ -1,4 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import * as ImagePicker from "expo-image-picker";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -65,6 +66,7 @@ export default function RecipeFormScreen() {
   const [mainIngredient, setMainIngredient] = useState("");
   const [pairingComment, setPairingComment] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   // Fetch existing recipe data if editing
   const { data: existingRecipe, isLoading } = trpc.recipes.get.useQuery(
@@ -74,6 +76,124 @@ export default function RecipeFormScreen() {
 
   const createMutation = trpc.recipes.create.useMutation();
   const updateMutation = trpc.recipes.update.useMutation();
+  const uploadImageMutation = trpc.upload.image.useMutation();
+
+  // Function to pick and upload image
+  const pickImage = async () => {
+    try {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== "granted") {
+        Alert.alert("Permissão necessária", "Precisamos de permissão para acessar suas fotos.");
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [4, 3],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        setIsUploadingImage(true);
+        const asset = result.assets[0];
+
+        const response = await fetch(asset.uri);
+        const blob = await response.blob();
+        const reader = new FileReader();
+
+        reader.onloadend = async () => {
+          const base64 = (reader.result as string).split(",")[1];
+
+          try {
+            const uploadResult = await uploadImageMutation.mutateAsync({
+              base64,
+              filename: asset.fileName || "recipe.jpg",
+              contentType: "image/jpeg",
+            });
+
+            setImageUrl(uploadResult.url);
+            Alert.alert("Sucesso", "Foto enviada com sucesso!");
+          } catch (error) {
+            console.error("Upload error:", error);
+            Alert.alert("Erro", "Falha ao enviar foto. Tente novamente.");
+          } finally {
+            setIsUploadingImage(false);
+          }
+        };
+
+        reader.readAsDataURL(blob);
+      }
+    } catch (error) {
+      console.error("Image picker error:", error);
+      Alert.alert("Erro", "Falha ao selecionar foto.");
+      setIsUploadingImage(false);
+    }
+  };
+
+  const takePhoto = async () => {
+    try {
+      const { status } = await ImagePicker.requestCameraPermissionsAsync();
+      if (status !== "granted") {
+        Alert.alert("Permissão necessária", "Precisamos de permissão para usar a câmera.");
+        return;
+      }
+
+      const result = await ImagePicker.launchCameraAsync({
+        allowsEditing: true,
+        aspect: [4, 3],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        setIsUploadingImage(true);
+        const asset = result.assets[0];
+
+        const response = await fetch(asset.uri);
+        const blob = await response.blob();
+        const reader = new FileReader();
+
+        reader.onloadend = async () => {
+          const base64 = (reader.result as string).split(",")[1];
+
+          try {
+            const uploadResult = await uploadImageMutation.mutateAsync({
+              base64,
+              filename: "recipe_photo.jpg",
+              contentType: "image/jpeg",
+            });
+
+            setImageUrl(uploadResult.url);
+            Alert.alert("Sucesso", "Foto enviada com sucesso!");
+          } catch (error) {
+            console.error("Upload error:", error);
+            Alert.alert("Erro", "Falha ao enviar foto. Tente novamente.");
+          } finally {
+            setIsUploadingImage(false);
+          }
+        };
+
+        reader.readAsDataURL(blob);
+      }
+    } catch (error) {
+      console.error("Camera error:", error);
+      Alert.alert("Erro", "Falha ao tirar foto.");
+      setIsUploadingImage(false);
+    }
+  };
+
+  const showImageOptions = () => {
+    Alert.alert(
+      "Adicionar Foto",
+      "Escolha uma opção",
+      [
+        { text: "Tirar Foto", onPress: takePhoto },
+        { text: "Escolher da Galeria", onPress: pickImage },
+        { text: "Cancelar", style: "cancel" },
+      ],
+      { cancelable: true }
+    );
+  };
 
   // Populate form when editing
   useEffect(() => {
@@ -209,17 +329,36 @@ export default function RecipeFormScreen() {
 
             <View style={styles.inputGroup}>
               <ThemedText style={[styles.inputLabel, { color: colors.textSecondary }]}>
-                URL da Imagem
+                Foto da Receita
               </ThemedText>
-              <TextInput
-                style={[styles.textInput, { backgroundColor: colors.elevated, color: colors.text }]}
-                value={imageUrl}
-                onChangeText={setImageUrl}
-                placeholder="https://exemplo.com/imagem.jpg"
-                placeholderTextColor={colors.textDisabled}
-                autoCapitalize="none"
-                keyboardType="url"
-              />
+              <Pressable
+                onPress={showImageOptions}
+                disabled={isUploadingImage}
+                style={[
+                  styles.imageButton,
+                  { backgroundColor: colors.tint },
+                  isUploadingImage && { opacity: 0.6 },
+                ]}
+              >
+                {isUploadingImage ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <ThemedText style={{ color: "#fff", fontSize: 14, fontWeight: "600" }}>
+                    {imageUrl ? "📷 Trocar Foto" : "📷 Adicionar Foto"}
+                  </ThemedText>
+                )}
+              </Pressable>
+              {imageUrl && (
+                <ThemedText
+                  style={[
+                    styles.imageUrlPreview,
+                    { color: colors.textSecondary },
+                  ]}
+                  numberOfLines={1}
+                >
+                  ✓ Foto carregada
+                </ThemedText>
+              )}
             </View>
 
             <View style={styles.row}>
@@ -526,5 +665,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600",
     lineHeight: 22,
+  },
+  imageButton: {
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.sm,
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 44,
+  },
+  imageUrlPreview: {
+    fontSize: 12,
+    marginTop: Spacing.xs,
+    lineHeight: 16,
   },
 });

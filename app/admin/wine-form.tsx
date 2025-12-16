@@ -1,4 +1,5 @@
-import { useLocalSearchParams, useRouter, Stack } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import * as ImagePicker from "expo-image-picker";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -69,6 +70,7 @@ export default function WineFormScreen() {
   const [drinkNow, setDrinkNow] = useState(true);
   const [canAge, setCanAge] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   // Fetch existing wine data if editing
   const { data: existingWine, isLoading } = trpc.wines.get.useQuery(
@@ -78,6 +80,131 @@ export default function WineFormScreen() {
 
   const createMutation = trpc.wines.create.useMutation();
   const updateMutation = trpc.wines.update.useMutation();
+  const uploadImageMutation = trpc.upload.image.useMutation();
+
+  // Function to pick and upload image
+  const pickImage = async () => {
+    try {
+      // Request permission
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== "granted") {
+        Alert.alert("Permissão necessária", "Precisamos de permissão para acessar suas fotos.");
+        return;
+      }
+
+      // Launch image picker
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [3, 4],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        setIsUploadingImage(true);
+        const asset = result.assets[0];
+
+        // Convert image to base64
+        const response = await fetch(asset.uri);
+        const blob = await response.blob();
+        const reader = new FileReader();
+
+        reader.onloadend = async () => {
+          const base64 = (reader.result as string).split(",")[1];
+
+          try {
+            // Upload to server
+            const uploadResult = await uploadImageMutation.mutateAsync({
+              base64,
+              filename: asset.fileName || "wine.jpg",
+              contentType: "image/jpeg",
+            });
+
+            // Set the URL
+            setImageUrl(uploadResult.url);
+            Alert.alert("Sucesso", "Foto enviada com sucesso!");
+          } catch (error) {
+            console.error("Upload error:", error);
+            Alert.alert("Erro", "Falha ao enviar foto. Tente novamente.");
+          } finally {
+            setIsUploadingImage(false);
+          }
+        };
+
+        reader.readAsDataURL(blob);
+      }
+    } catch (error) {
+      console.error("Image picker error:", error);
+      Alert.alert("Erro", "Falha ao selecionar foto.");
+      setIsUploadingImage(false);
+    }
+  };
+
+  // Function to take photo with camera
+  const takePhoto = async () => {
+    try {
+      const { status } = await ImagePicker.requestCameraPermissionsAsync();
+      if (status !== "granted") {
+        Alert.alert("Permissão necessária", "Precisamos de permissão para usar a câmera.");
+        return;
+      }
+
+      const result = await ImagePicker.launchCameraAsync({
+        allowsEditing: true,
+        aspect: [3, 4],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        setIsUploadingImage(true);
+        const asset = result.assets[0];
+
+        const response = await fetch(asset.uri);
+        const blob = await response.blob();
+        const reader = new FileReader();
+
+        reader.onloadend = async () => {
+          const base64 = (reader.result as string).split(",")[1];
+
+          try {
+            const uploadResult = await uploadImageMutation.mutateAsync({
+              base64,
+              filename: "wine_photo.jpg",
+              contentType: "image/jpeg",
+            });
+
+            setImageUrl(uploadResult.url);
+            Alert.alert("Sucesso", "Foto enviada com sucesso!");
+          } catch (error) {
+            console.error("Upload error:", error);
+            Alert.alert("Erro", "Falha ao enviar foto. Tente novamente.");
+          } finally {
+            setIsUploadingImage(false);
+          }
+        };
+
+        reader.readAsDataURL(blob);
+      }
+    } catch (error) {
+      console.error("Camera error:", error);
+      Alert.alert("Erro", "Falha ao tirar foto.");
+      setIsUploadingImage(false);
+    }
+  };
+
+  // Show action sheet for image selection
+  const showImageOptions = () => {
+    Alert.alert(
+      "Adicionar Foto",
+      "Escolha uma opção",
+      [
+        { text: "Tirar Foto", onPress: takePhoto },
+        { text: "Escolher da Galeria", onPress: pickImage },
+        { text: "Cancelar", style: "cancel" },
+      ],
+      { cancelable: true }
+    );
+  };
 
   // Populate form when editing
   useEffect(() => {
@@ -330,16 +457,36 @@ export default function WineFormScreen() {
             <View style={styles.row}>
               <View style={[styles.inputGroup, { flex: 1 }]}>
                 <ThemedText style={[styles.inputLabel, { color: colors.textSecondary }]}>
-                  URL da Imagem
+                  Foto do Vinho
                 </ThemedText>
-                <TextInput
-                  style={[styles.textInput, { backgroundColor: colors.elevated, color: colors.text }]}
-                  value={imageUrl}
-                  onChangeText={setImageUrl}
-                  placeholder="https://..."
-                  placeholderTextColor={colors.textDisabled}
-                  autoCapitalize="none"
-                />
+                <Pressable
+                  onPress={showImageOptions}
+                  disabled={isUploadingImage}
+                  style={[
+                    styles.imageButton,
+                    { backgroundColor: colors.tint },
+                    isUploadingImage && { opacity: 0.6 },
+                  ]}
+                >
+                  {isUploadingImage ? (
+                    <ActivityIndicator color="#fff" />
+                  ) : (
+                    <ThemedText style={{ color: "#fff", fontSize: 14, fontWeight: "600" }}>
+                      {imageUrl ? "📷 Trocar Foto" : "📷 Adicionar Foto"}
+                    </ThemedText>
+                  )}
+                </Pressable>
+                {imageUrl && (
+                  <ThemedText
+                    style={[
+                      styles.imageUrlPreview,
+                      { color: colors.textSecondary },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    ✓ Foto carregada
+                  </ThemedText>
+                )}
               </View>
               <View style={[styles.inputGroup, { flex: 1 }]}>
                 <ThemedText style={[styles.inputLabel, { color: colors.textSecondary }]}>
@@ -908,5 +1055,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600",
     lineHeight: 24,
+  },
+  imageButton: {
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.sm,
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 44,
+  },
+  imageUrlPreview: {
+    fontSize: 12,
+    marginTop: Spacing.xs,
+    lineHeight: 16,
   },
 });

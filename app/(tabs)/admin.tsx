@@ -121,7 +121,7 @@ export default function AdminScreen() {
     const scoreColor = colors[colorKey];
 
     return (
-      <View style={[styles.wineItem, { backgroundColor: colors.card, borderColor: colors.border }]}>
+      <View style={[styles.wineItem, { backgroundColor: "#FFFFFF", borderColor: colors.border }]}>
         <View style={styles.wineImageContainer}>
           {item.imageUrl ? (
             <Image

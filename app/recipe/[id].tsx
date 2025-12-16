@@ -212,7 +212,7 @@ export default function RecipeDetailScreen() {
               return (
                 <Pressable
                   key={wine.id}
-                  style={[styles.wineCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+                  style={[styles.wineCard, { backgroundColor: "#FFFFFF", borderColor: colors.border }]}
                   onPress={() => handleWinePress(wine.id)}
                 >
                   <View style={styles.wineImageContainer}>

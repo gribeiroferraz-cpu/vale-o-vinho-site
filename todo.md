@@ -159,3 +159,6 @@
 - [x] Adicionar botão "Escolher Foto" no formulário de receita
 - [x] Permitir tirar foto com câmera ou escolher da galeria
 - [x] Upload automático e preenchimento do campo URL
+
+## Ajuste Visual de Cards
+- [x] Alterar fundo dos cards de vinho de cinza para branco

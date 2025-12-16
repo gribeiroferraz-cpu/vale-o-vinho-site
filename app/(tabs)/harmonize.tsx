@@ -109,7 +109,7 @@ export default function HarmonizeScreen() {
 
     return (
       <Pressable
-        style={[styles.wineCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+        style={[styles.wineCard, { backgroundColor: "#FFFFFF", borderColor: colors.border }]}
         onPress={() => handleWinePress(item.id)}
       >
         <View style={styles.wineImageContainer}>

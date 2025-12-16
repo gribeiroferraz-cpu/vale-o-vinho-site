@@ -53,7 +53,7 @@ export default function SearchScreen() {
 
     return (
       <Pressable
-        style={[styles.wineItem, { backgroundColor: colors.card, borderColor: colors.border }]}
+        style={[styles.wineItem, { backgroundColor: "#FFFFFF", borderColor: colors.border }]}
         onPress={() => handleWinePress(item.id)}
       >
         <View style={styles.wineImageContainer}>

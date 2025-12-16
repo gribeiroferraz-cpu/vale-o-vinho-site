@@ -86,7 +86,7 @@ export default function HomeScreen() {
 
     return (
       <Pressable
-        style={[styles.card, { backgroundColor: colors.card }]}
+        style={[styles.card, { backgroundColor: "#FFFFFF" }]}
         onPress={() => handleWinePress(item.id)}
       >
         {item.isBestBuy && (

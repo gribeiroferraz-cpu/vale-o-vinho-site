@@ -116,3 +116,8 @@
 - [x] Investigar por que role admin não está sendo atribuído ao primeiro usuário
 - [x] Corrigir lógica de atribuição de role
 - [x] Validar que usuário g.ribeiroferraz@gmail.com recebe role admin
+
+## Bug Persistente - Admin Access
+- [x] Verificar se hook useAuth está carregando role corretamente
+- [x] Verificar se tela Admin está validando role corretamente
+- [x] Testar fluxo completo de logout/login

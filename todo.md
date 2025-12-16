@@ -99,3 +99,6 @@
 
 ### Admin
 - [ ] Adicionar campo de associação com receitas no cadastro de vinhos
+
+## Bugs Reportados
+- [x] Corrigir atribuição automática de role admin no primeiro login

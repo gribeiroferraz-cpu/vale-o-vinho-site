@@ -68,6 +68,14 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     } else if (user.openId === ENV.ownerOpenId) {
       values.role = "admin";
       updateSet.role = "admin";
+    } else {
+      // Check if this is the first user in the database
+      const existingUsers = await db.select().from(users).limit(1);
+      if (existingUsers.length === 0) {
+        // First user becomes admin
+        values.role = "admin";
+        updateSet.role = "admin";
+      }
     }
 
     if (!values.lastSignedIn) {

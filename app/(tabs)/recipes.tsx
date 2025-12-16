@@ -94,6 +94,10 @@ export default function RecipesScreen() {
           <View style={[styles.difficultyBadge, { backgroundColor: difficultyInfo.color }]}>
             <ThemedText style={styles.difficultyText}>{difficultyInfo.label}</ThemedText>
           </View>
+          <View style={[styles.successBadge, { backgroundColor: colors.success }]}>
+            <IconSymbol name="checkmark.circle.fill" size={14} color="#FFFFFF" />
+            <ThemedText style={styles.successText}>Funcionou</ThemedText>
+          </View>
         </View>
 
         <View style={styles.cardContent}>
@@ -270,6 +274,23 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.sm,
   },
   difficultyText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#FFFFFF",
+    lineHeight: 16,
+  },
+  successBadge: {
+    position: "absolute",
+    top: Spacing.sm,
+    left: Spacing.sm,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: BorderRadius.sm,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  successText: {
     fontSize: 12,
     fontWeight: "700",
     color: "#FFFFFF",

@@ -188,6 +188,23 @@ export default function WineDetailScreen() {
           </View>
         )}
 
+        {/* Occasions */}
+        {wine.occasions && wine.occasions.length > 0 && (
+          <View style={[styles.infoCard, { backgroundColor: colors.card }]}>
+            <View style={styles.cardHeader}>
+              <IconSymbol name="calendar" size={20} color={colors.tint} />
+              <ThemedText type="subtitle" style={styles.cardTitle}>Ocasiões Ideais</ThemedText>
+            </View>
+            <View style={styles.pairingsContainer}>
+              {wine.occasions.map((occasion, index) => (
+                <View key={index} style={[styles.pairingChip, { backgroundColor: colors.elevated }]}>
+                  <ThemedText style={styles.pairingText}>{occasion}</ThemedText>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
+
         {/* Pairings */}
         {wine.pairings && wine.pairings.length > 0 && (
           <View style={[styles.infoCard, { backgroundColor: colors.card }]}>

@@ -34,7 +34,7 @@ interface FilterSheetProps {
 }
 
 const SCORE_OPTIONS = [
-  { value: undefined, label: "Todos" },
+  { value: undefined, label: "Qualquer nota" },
   { value: 80, label: "80+" },
   { value: 85, label: "85+" },
   { value: 90, label: "90+" },
@@ -42,14 +42,14 @@ const SCORE_OPTIONS = [
 ];
 
 const COST_BENEFIT_OPTIONS = [
-  { value: undefined, label: "Todos" },
+  { value: undefined, label: "Qualquer" },
   { value: 3, label: "3+" },
   { value: 4, label: "4+" },
   { value: 5, label: "5" },
 ];
 
 const PRICE_RANGES = [
-  { min: undefined, max: undefined, label: "Todos" },
+  { min: undefined, max: undefined, label: "Qualquer preço" },
   { min: 0, max: 50, label: "Até R$ 50" },
   { min: 50, max: 100, label: "R$ 50 - 100" },
   { min: 100, max: 200, label: "R$ 100 - 200" },

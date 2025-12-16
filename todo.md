@@ -102,3 +102,12 @@
 
 ## Bugs Reportados
 - [x] Corrigir atribuição automática de role admin no primeiro login
+
+## Ajustes Finais - Clareza e Linguagem Leiga
+- [x] Adicionar subtítulo na Home: "Escolha o vinho certo em poucos segundos"
+- [ ] Reorganizar hierarquia de filtros: 1) Ocasião 2) Melhores Compras 3) Tipo de vinho
+- [x] Substituir "Todos" por textos leigos nos filtros (Qualquer nota, Qualquer, Qualquer preço)
+- [x] Adicionar categoria "Cogumelos / Vegetarianos" na harmonização
+- [x] Melhorar cards de Jantares: foto, tempo, vinhos, selo "Funcionou"
+- [x] Garantir blocos obrigatórios no detalhe do vinho
+- [x] Corrigir "Sobre o Wine Curator" para "Sobre o Vale o Vinho"

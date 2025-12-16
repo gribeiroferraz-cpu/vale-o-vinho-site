@@ -139,10 +139,10 @@ export default function ProfileScreen() {
             <View style={[styles.infoCard, { backgroundColor: colors.card }]}>
               <View style={styles.infoHeader}>
                 <IconSymbol name="wineglass.fill" size={20} color={colors.tint} />
-                <ThemedText style={styles.infoTitle}>Sobre o Wine Curator</ThemedText>
+                <ThemedText style={styles.infoTitle}>Sobre o Vale o Vinho</ThemedText>
               </View>
               <ThemedText style={[styles.infoText, { color: colors.textSecondary }]}>
-                O Wine Curator é um guia de vinhos com curadoria exclusiva. Todas as avaliações são feitas por nosso curador especializado, ajudando você a economizar tempo e dinheiro comprando apenas vinhos que valem a pena.
+                O Vale o Vinho é um guia de vinhos com curadoria exclusiva. Todas as avaliações são feitas por nosso curador especializado, ajudando você a economizar tempo e dinheiro comprando apenas vinhos que valem a pena.
               </ThemedText>
             </View>
 
@@ -187,10 +187,10 @@ export default function ProfileScreen() {
             <View style={[styles.infoCard, { backgroundColor: colors.card }]}>
               <View style={styles.infoHeader}>
                 <IconSymbol name="wineglass.fill" size={20} color={colors.tint} />
-                <ThemedText style={styles.infoTitle}>Sobre o Wine Curator</ThemedText>
+                <ThemedText style={styles.infoTitle}>Sobre o Vale o Vinho</ThemedText>
               </View>
               <ThemedText style={[styles.infoText, { color: colors.textSecondary }]}>
-                O Wine Curator é um guia de vinhos com curadoria exclusiva. Todas as avaliações são feitas por nosso curador especializado, ajudando você a economizar tempo e dinheiro comprando apenas vinhos que valem a pena.
+                O Vale o Vinho é um guia de vinhos com curadoria exclusiva. Todas as avaliações são feitas por nosso curador especializado, ajudando você a economizar tempo e dinheiro comprando apenas vinhos que valem a pena.
               </ThemedText>
             </View>
           </>

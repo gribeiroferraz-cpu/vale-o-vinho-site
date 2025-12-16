@@ -168,6 +168,11 @@ export default function HomeScreen() {
           Vale o vinho para o quê hoje?
         </ThemedText>
         
+        {/* Subtitle */}
+        <ThemedText style={[styles.subtitle, { color: colors.textSecondary }]}>
+          Escolha o vinho certo em poucos segundos.
+        </ThemedText>
+        
         {/* Occasion Shortcuts */}
         <FlatList
           horizontal
@@ -348,8 +353,13 @@ const styles = StyleSheet.create({
   },
   ctaText: {
     fontSize: 16,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.xs,
     lineHeight: 22,
+  },
+  subtitle: {
+    fontSize: 14,
+    marginBottom: Spacing.md,
+    lineHeight: 20,
   },
   occasionChips: {
     gap: Spacing.sm,

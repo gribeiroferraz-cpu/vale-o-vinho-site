@@ -30,6 +30,7 @@ const FOOD_CATEGORIES = [
   { id: "massas", label: "Massas", icon: "fork.knife" as const, keywords: ["massa", "macarrão", "lasanha", "risoto", "nhoque"] },
   { id: "queijos", label: "Queijos", icon: "fork.knife" as const, keywords: ["queijo", "brie", "camembert", "parmesão", "gorgonzola"] },
   { id: "saladas", label: "Saladas", icon: "leaf.fill" as const, keywords: ["salada", "verde", "legumes"] },
+  { id: "vegetariano", label: "Cogumelos / Vegetarianos", icon: "leaf.fill" as const, keywords: ["cogumelo", "vegetariano", "vegano", "legumes", "verduras"] },
   { id: "sobremesas", label: "Sobremesas", icon: "fork.knife" as const, keywords: ["sobremesa", "chocolate", "doce", "torta"] },
 ];
 

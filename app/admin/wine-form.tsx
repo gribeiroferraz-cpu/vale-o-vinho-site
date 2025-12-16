@@ -798,6 +798,23 @@ export default function WineFormScreen() {
             </View>
           </View>
 
+          {/* Purchase Links Button (only when editing) */}
+          {isEditing && (
+            <Pressable
+              style={[styles.linksButton, { backgroundColor: colors.card, borderColor: colors.border }]}
+              onPress={() => router.push({
+                pathname: "/admin/purchase-links" as any,
+                params: { wineId: id, wineName: name },
+              })}
+            >
+              <IconSymbol name="cart" size={20} color={colors.tint} />
+              <ThemedText style={[styles.linksButtonText, { color: colors.tint }]}>
+                Gerenciar Links de Compra
+              </ThemedText>
+              <IconSymbol name="chevron.right" size={16} color={colors.textDisabled} />
+            </Pressable>
+          )}
+
           {/* Save Button */}
           <Pressable
             style={[styles.saveButton, { backgroundColor: colors.tint }]}
@@ -1043,6 +1060,23 @@ const styles = StyleSheet.create({
   checkboxLabel: {
     fontSize: 14,
     lineHeight: 20,
+  },
+  linksButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    marginTop: Spacing.md,
+    gap: Spacing.sm,
+  },
+  linksButtonText: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: "600",
+    lineHeight: 22,
   },
   saveButton: {
     paddingVertical: Spacing.md,

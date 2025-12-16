@@ -162,3 +162,9 @@
 
 ## Ajuste Visual de Cards
 - [x] Alterar fundo dos cards de vinho de cinza para branco
+
+## Links de Compra de Vinhos
+- [x] Verificar schema do banco de dados
+- [x] Adicionar campo de links no formulário de vinho (Admin)
+- [x] Exibir botões de compra na tela de detalhes do vinho
+- [x] Permitir adicionar múltiplos links (nome da loja + URL)

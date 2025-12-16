@@ -1,0 +1,25 @@
+{
+  "query": "SHOW CREATE TABLE purchaseLinks;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3ZBN7VooiboNALR.root --database DeTUrvpvddMrbN6mKVcX9r --execute SHOW CREATE TABLE purchaseLinks;",
+  "rows": [
+    {
+      "Table": "purchaseLinks",
+      "Create Table": "CREATE TABLE `purchaseLinks` ("
+    }
+  ],
+  "messages": [
+    "  `id` int(11) NOT NULL AUTO_INCREMENT,",
+    "  `wineId` int(11) NOT NULL,",
+    "  `storeName` varchar(255) NOT NULL,",
+    "  `url` text NOT NULL,",
+    "  `price` decimal(10,2) DEFAULT NULL,",
+    "  `observation` text DEFAULT NULL,",
+    "  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,",
+    "  `updatedAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,",
+    "  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */",
+    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin"
+  ],
+  "stdout": "Table\tCreate Table\npurchaseLinks\tCREATE TABLE `purchaseLinks` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `wineId` int(11) NOT NULL,\n  `storeName` varchar(255) NOT NULL,\n  `url` text NOT NULL,\n  `price` decimal(10,2) DEFAULT NULL,\n  `observation` text DEFAULT NULL,\n  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  `updatedAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,\n  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin\n",
+  "stderr": "",
+  "execution_time_ms": 57
+}

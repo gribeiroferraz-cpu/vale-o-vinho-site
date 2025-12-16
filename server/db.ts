@@ -352,7 +352,15 @@ export async function createPurchaseLink(data: Omit<InsertPurchaseLink, 'id' | '
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  const result = await db.insert(purchaseLinks).values(data);
+  // Explicitly specify all fields to avoid Drizzle ORM issues
+  const result = await db.insert(purchaseLinks).values({
+    wineId: data.wineId,
+    storeName: data.storeName,
+    url: data.url,
+    price: data.price || null,
+    observation: data.observation || null,
+  });
+  
   return result[0].insertId;
 }
 

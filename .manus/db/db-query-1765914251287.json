@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO purchaseLinks (wineId, storeName, url, price, observation) VALUES (8, 'VinGarde Valise', 'https://vingardevalise.com.br/produto/ramon-bilbao-reserva', '179.00', 'Teste manual');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3ZBN7VooiboNALR.root --database DeTUrvpvddMrbN6mKVcX9r --execute INSERT INTO purchaseLinks (wineId, storeName, url, price, observation) VALUES (8, 'VinGarde Valise', 'https://vingardevalise.com.br/produto/ramon-bilbao-reserva', '179.00', 'Teste manual');",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 70
+}

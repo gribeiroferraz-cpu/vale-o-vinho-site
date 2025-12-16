@@ -168,3 +168,6 @@
 - [x] Adicionar campo de links no formulário de vinho (Admin)
 - [x] Exibir botões de compra na tela de detalhes do vinho
 - [x] Permitir adicionar múltiplos links (nome da loja + URL)
+
+## Bug: Erro ao Adicionar Link de Compra
+- [x] Corrigir erro "wineId" faltando na query SQL de inserção

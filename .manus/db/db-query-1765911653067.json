@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO recipes (name, description, ingredients, steps, prepTime, cookTime, difficulty, servings, category, mainIngredient, tips, pairingComment, createdAt, updatedAt) VALUES ('Tábua de Frios e Queijos', 'Tábua versátil e equilibrada, perfeita para harmonizar com espumantes.', JSON_ARRAY('Queijos variados', 'Presunto cru', 'Salame artesanal', 'Castanhas', 'Frutas frescas'), JSON_ARRAY('Disponha os ingredientes de forma harmoniosa na tábua.', 'Sirva em temperatura ambiente.'), 15, 0, 'facil', 4, 'Queijos', 'Queijos', 'Inclua frutas frescas ou cítricas para equilibrar gordura e sal.', 'A acidez e as borbulhas do espumante limpam o paladar e equilibram a gordura e o sal dos frios e queijos.', NOW(), NOW())",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3ZBN7VooiboNALR.root --database DeTUrvpvddMrbN6mKVcX9r --execute INSERT INTO recipes (name, description, ingredients, steps, prepTime, cookTime, difficulty, servings, category, mainIngredient, tips, pairingComment, createdAt, updatedAt) VALUES ('Tábua de Frios e Queijos', 'Tábua versátil e equilibrada, perfeita para harmonizar com espumantes.', JSON_ARRAY('Queijos variados', 'Presunto cru', 'Salame artesanal', 'Castanhas', 'Frutas frescas'), JSON_ARRAY('Disponha os ingredientes de forma harmoniosa na tábua.', 'Sirva em temperatura ambiente.'), 15, 0, 'facil', 4, 'Queijos', 'Queijos', 'Inclua frutas frescas ou cítricas para equilibrar gordura e sal.', 'A acidez e as borbulhas do espumante limpam o paladar e equilibram a gordura e o sal dos frios e queijos.', NOW(), NOW())",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 64
+}

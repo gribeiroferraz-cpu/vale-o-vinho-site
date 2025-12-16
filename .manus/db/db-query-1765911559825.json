@@ -1,0 +1,50 @@
+{
+  "query": "SELECT id, name FROM wines ORDER BY name",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3ZBN7VooiboNALR.root --database DeTUrvpvddMrbN6mKVcX9r --execute SELECT id, name FROM wines ORDER BY name",
+  "rows": [
+    {
+      "id": "30001",
+      "name": "Brado"
+    },
+    {
+      "id": "5",
+      "name": "Cata Terroirs Pinot Noir"
+    },
+    {
+      "id": "6",
+      "name": "Espumante Família Bebber Brut Rosé"
+    },
+    {
+      "id": "1",
+      "name": "Góes Concreto Cabernet Franc & Syrah"
+    },
+    {
+      "id": "7",
+      "name": "Heiderer Mayer Gruner Veltliner Wagram"
+    },
+    {
+      "id": "3",
+      "name": "Monte Agudo Malbec"
+    },
+    {
+      "id": "8",
+      "name": "Ramon Bilbao Reserva"
+    },
+    {
+      "id": "9",
+      "name": "Ramón Bilbao Crianza"
+    },
+    {
+      "id": "2",
+      "name": "Valparaiso Naturo Nebbiolo"
+    },
+    {
+      "id": "4",
+      "name": "Vinha Solo Antigas Reservas - Corte Bordalês"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\n30001\tBrado\n5\tCata Terroirs Pinot Noir\n6\tEspumante Família Bebber Brut Rosé\n1\tGóes Concreto Cabernet Franc & Syrah\n7\tHeiderer Mayer Gruner Veltliner Wagram\n3\tMonte Agudo Malbec\n8\tRamon Bilbao Reserva\n9\tRamón Bilbao Crianza\n2\tValparaiso Naturo Nebbiolo\n4\tVinha Solo Antigas Reservas - Corte Bordalês\n",
+  "stderr": "",
+  "execution_time_ms": 58
+}

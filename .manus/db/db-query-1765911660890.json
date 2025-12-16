@@ -1,0 +1,30 @@
+{
+  "query": "SELECT id, name FROM recipes ORDER BY id DESC LIMIT 5",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3ZBN7VooiboNALR.root --database DeTUrvpvddMrbN6mKVcX9r --execute SELECT id, name FROM recipes ORDER BY id DESC LIMIT 5",
+  "rows": [
+    {
+      "id": "5",
+      "name": "Tábua de Frios e Queijos"
+    },
+    {
+      "id": "4",
+      "name": "Carpaccio de Carne com Parmesão"
+    },
+    {
+      "id": "3",
+      "name": "Filé de Peixe Branco com Manteiga de Ervas"
+    },
+    {
+      "id": "2",
+      "name": "Magret de Pato com Redução de Vinho Tinto"
+    },
+    {
+      "id": "1",
+      "name": "Risoto de Cogumelos Silvestres"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\n5\tTábua de Frios e Queijos\n4\tCarpaccio de Carne com Parmesão\n3\tFilé de Peixe Branco com Manteiga de Ervas\n2\tMagret de Pato com Redução de Vinho Tinto\n1\tRisoto de Cogumelos Silvestres\n",
+  "stderr": "",
+  "execution_time_ms": 54
+}

@@ -1,0 +1,42 @@
+{
+  "query": "SELECT id, name FROM wines WHERE name LIKE '%Góes%' OR name LIKE '%Valparaiso%' OR name LIKE '%Cata%' OR name LIKE '%Vinha Solo%' OR name LIKE '%Bilbao%' OR name LIKE '%Heiderer%' OR name LIKE '%Bebber%'",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3ZBN7VooiboNALR.root --database DeTUrvpvddMrbN6mKVcX9r --execute SELECT id, name FROM wines WHERE name LIKE '%Góes%' OR name LIKE '%Valparaiso%' OR name LIKE '%Cata%' OR name LIKE '%Vinha Solo%' OR name LIKE '%Bilbao%' OR name LIKE '%Heiderer%' OR name LIKE '%Bebber%'",
+  "rows": [
+    {
+      "id": "1",
+      "name": "Góes Concreto Cabernet Franc & Syrah"
+    },
+    {
+      "id": "2",
+      "name": "Valparaiso Naturo Nebbiolo"
+    },
+    {
+      "id": "4",
+      "name": "Vinha Solo Antigas Reservas - Corte Bordalês"
+    },
+    {
+      "id": "5",
+      "name": "Cata Terroirs Pinot Noir"
+    },
+    {
+      "id": "6",
+      "name": "Espumante Família Bebber Brut Rosé"
+    },
+    {
+      "id": "7",
+      "name": "Heiderer Mayer Gruner Veltliner Wagram"
+    },
+    {
+      "id": "8",
+      "name": "Ramon Bilbao Reserva"
+    },
+    {
+      "id": "9",
+      "name": "Ramón Bilbao Crianza"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\n1\tGóes Concreto Cabernet Franc & Syrah\n2\tValparaiso Naturo Nebbiolo\n4\tVinha Solo Antigas Reservas - Corte Bordalês\n5\tCata Terroirs Pinot Noir\n6\tEspumante Família Bebber Brut Rosé\n7\tHeiderer Mayer Gruner Veltliner Wagram\n8\tRamon Bilbao Reserva\n9\tRamón Bilbao Crianza\n",
+  "stderr": "",
+  "execution_time_ms": 56
+}

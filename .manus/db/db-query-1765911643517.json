@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO recipes (name, description, ingredients, steps, prepTime, cookTime, difficulty, servings, category, mainIngredient, tips, pairingComment, createdAt, updatedAt) VALUES ('Carpaccio de Carne com Parmesão', 'Entrada clássica, fresca e elegante, ideal para tintos leves e de boa acidez.', JSON_ARRAY('200g de filé mignon', 'Lascas de parmesão', 'Rúcula', 'Azeite de oliva', 'Suco de limão', 'Sal e pimenta-do-reino'), JSON_ARRAY('Corte a carne em fatias bem finas.', 'Disponha no prato e tempere com sal, pimenta e limão.', 'Finalize com azeite, rúcula e lascas de parmesão.'), 15, 0, 'facil', 2, 'Carnes', 'Carne Bovina', 'Sirva bem frio para maior frescor.', 'A delicadeza da carne crua pede vinhos elegantes, com acidez presente e taninos finos, que preservam frescor e equilíbrio.', NOW(), NOW())",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3ZBN7VooiboNALR.root --database DeTUrvpvddMrbN6mKVcX9r --execute INSERT INTO recipes (name, description, ingredients, steps, prepTime, cookTime, difficulty, servings, category, mainIngredient, tips, pairingComment, createdAt, updatedAt) VALUES ('Carpaccio de Carne com Parmesão', 'Entrada clássica, fresca e elegante, ideal para tintos leves e de boa acidez.', JSON_ARRAY('200g de filé mignon', 'Lascas de parmesão', 'Rúcula', 'Azeite de oliva', 'Suco de limão', 'Sal e pimenta-do-reino'), JSON_ARRAY('Corte a carne em fatias bem finas.', 'Disponha no prato e tempere com sal, pimenta e limão.', 'Finalize com azeite, rúcula e lascas de parmesão.'), 15, 0, 'facil', 2, 'Carnes', 'Carne Bovina', 'Sirva bem frio para maior frescor.', 'A delicadeza da carne crua pede vinhos elegantes, com acidez presente e taninos finos, que preservam frescor e equilíbrio.', NOW(), NOW())",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 61
+}

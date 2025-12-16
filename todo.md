@@ -145,3 +145,10 @@
 - [x] Formulário de edição pré-preenchido com dados do vinho
 - [x] Capacidade de atualizar foto do vinho
 - [x] Salvar alterações no banco de dados
+
+## Cadastro de Receitas
+- [x] Risoto de Cogumelos Silvestres
+- [x] Magret de Pato com Redução de Vinho Tinto
+- [x] Filé de Peixe Branco com Manteiga de Ervas
+- [x] Carpaccio de Carne com Parmesão
+- [x] Tábua de Frios e Queijos

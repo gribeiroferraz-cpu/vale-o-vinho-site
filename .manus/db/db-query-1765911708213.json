@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO recipeWines (recipeId, wineId, createdAt) SELECT (SELECT id FROM recipes WHERE name = 'Tábua de Frios e Queijos'), id, NOW() FROM wines WHERE name LIKE '%Bebber%'",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3ZBN7VooiboNALR.root --database DeTUrvpvddMrbN6mKVcX9r --execute INSERT INTO recipeWines (recipeId, wineId, createdAt) SELECT (SELECT id FROM recipes WHERE name = 'Tábua de Frios e Queijos'), id, NOW() FROM wines WHERE name LIKE '%Bebber%'",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 59
+}

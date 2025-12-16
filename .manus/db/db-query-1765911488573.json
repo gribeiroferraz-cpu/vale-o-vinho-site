@@ -1,0 +1,60 @@
+{
+  "query": "SELECT id, name, producer FROM wines",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3ZBN7VooiboNALR.root --database DeTUrvpvddMrbN6mKVcX9r --execute SELECT id, name, producer FROM wines",
+  "rows": [
+    {
+      "id": "1",
+      "name": "Góes Concreto Cabernet Franc & Syrah",
+      "producer": "Philosophia"
+    },
+    {
+      "id": "2",
+      "name": "Valparaiso Naturo Nebbiolo",
+      "producer": "Valparaiso"
+    },
+    {
+      "id": "3",
+      "name": "Monte Agudo Malbec",
+      "producer": "Monte Agudo"
+    },
+    {
+      "id": "4",
+      "name": "Vinha Solo Antigas Reservas - Corte Bordalês",
+      "producer": "Vinha Solo"
+    },
+    {
+      "id": "5",
+      "name": "Cata Terroirs Pinot Noir",
+      "producer": "Cata Terroir"
+    },
+    {
+      "id": "6",
+      "name": "Espumante Família Bebber Brut Rosé",
+      "producer": "Família Bebber"
+    },
+    {
+      "id": "7",
+      "name": "Heiderer Mayer Gruner Veltliner Wagram",
+      "producer": "Heiderer Mayer"
+    },
+    {
+      "id": "8",
+      "name": "Ramon Bilbao Reserva",
+      "producer": "Ramón Bilbao"
+    },
+    {
+      "id": "9",
+      "name": "Ramón Bilbao Crianza",
+      "producer": "Ramón Bilbao"
+    },
+    {
+      "id": "30001",
+      "name": "Brado",
+      "producer": "Adega Borba"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tproducer\n1\tGóes Concreto Cabernet Franc & Syrah\tPhilosophia\n2\tValparaiso Naturo Nebbiolo\tValparaiso\n3\tMonte Agudo Malbec\tMonte Agudo\n4\tVinha Solo Antigas Reservas - Corte Bordalês\tVinha Solo\n5\tCata Terroirs Pinot Noir\tCata Terroir\n6\tEspumante Família Bebber Brut Rosé\tFamília Bebber\n7\tHeiderer Mayer Gruner Veltliner Wagram\tHeiderer Mayer\n8\tRamon Bilbao Reserva\tRamón Bilbao\n9\tRamón Bilbao Crianza\tRamón Bilbao\n30001\tBrado\tAdega Borba\n",
+  "stderr": "",
+  "execution_time_ms": 51
+}

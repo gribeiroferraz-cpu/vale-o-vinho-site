@@ -121,3 +121,27 @@
 - [x] Verificar se hook useAuth está carregando role corretamente
 - [x] Verificar se tela Admin está validando role corretamente
 - [x] Testar fluxo completo de logout/login
+
+## Importação de Vinhos
+- [x] Analisar estrutura da planilha Excel
+- [x] Criar script de importação
+- [x] Executar importação no banco de dados
+- [x] Validar dados importados
+
+## Upload de Fotos dos Vinhos
+- [x] Góes Concreto Cabernet Franc & Syrah
+- [x] Valparaiso Naturo Nebbiolo
+- [x] Monte Agudo Malbec
+- [x] Vinha Solo Antigas Reservas
+- [x] Cata Terroirs Pinot Noir
+- [x] Espumante Família Bebber Brut Rosé
+- [x] Heiderer Mayer Gruner Veltliner
+- [x] Ramon Bilbao Reserva
+- [x] Ramón Bilbao Crianza
+
+## Funcionalidade de Edição de Vinhos
+- [x] Adicionar lista de vinhos existentes no painel Admin
+- [x] Botão de editar em cada vinho da lista
+- [x] Formulário de edição pré-preenchido com dados do vinho
+- [x] Capacidade de atualizar foto do vinho
+- [x] Salvar alterações no banco de dados

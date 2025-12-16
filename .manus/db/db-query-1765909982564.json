@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE wines SET imageUrl = 'https://files.manuscdn.com/user_upload_by_module/session_file/310419663030578323/SETmuukwRaXQgBKc.png' WHERE name LIKE '%Valparaiso%Naturo%'",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3ZBN7VooiboNALR.root --database DeTUrvpvddMrbN6mKVcX9r --execute UPDATE wines SET imageUrl = 'https://files.manuscdn.com/user_upload_by_module/session_file/310419663030578323/SETmuukwRaXQgBKc.png' WHERE name LIKE '%Valparaiso%Naturo%'",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 71
+}

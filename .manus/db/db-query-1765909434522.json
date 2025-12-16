@@ -1,0 +1,45 @@
+{
+  "query": "SELECT name, producer, finalScore, costBenefit, isBestBuy FROM wines ORDER BY finalScore DESC LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3ZBN7VooiboNALR.root --database DeTUrvpvddMrbN6mKVcX9r --execute SELECT name, producer, finalScore, costBenefit, isBestBuy FROM wines ORDER BY finalScore DESC LIMIT 5;",
+  "rows": [
+    {
+      "name": "Ramon Bilbao Reserva",
+      "producer": "Ramón Bilbao",
+      "finalScore": "98",
+      "costBenefit": "5",
+      "isBestBuy": "1"
+    },
+    {
+      "name": "Cata Terroirs Pinot Noir",
+      "producer": "Cata Terroir",
+      "finalScore": "93",
+      "costBenefit": "4",
+      "isBestBuy": "1"
+    },
+    {
+      "name": "Ramón Bilbao Crianza",
+      "producer": "Ramón Bilbao",
+      "finalScore": "92",
+      "costBenefit": "4",
+      "isBestBuy": "1"
+    },
+    {
+      "name": "Vinha Solo Antigas Reservas - Corte Bordalês",
+      "producer": "Vinha Solo",
+      "finalScore": "89",
+      "costBenefit": "5",
+      "isBestBuy": "1"
+    },
+    {
+      "name": "Heiderer Mayer Gruner Veltliner Wagram",
+      "producer": "Heiderer Mayer",
+      "finalScore": "83",
+      "costBenefit": "5",
+      "isBestBuy": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "name\tproducer\tfinalScore\tcostBenefit\tisBestBuy\nRamon Bilbao Reserva\tRamón Bilbao\t98\t5\t1\nCata Terroirs Pinot Noir\tCata Terroir\t93\t4\t1\nRamón Bilbao Crianza\tRamón Bilbao\t92\t4\t1\nVinha Solo Antigas Reservas - Corte Bordalês\tVinha Solo\t89\t5\t1\nHeiderer Mayer Gruner Veltliner Wagram\tHeiderer Mayer\t83\t5\t0\n",
+  "stderr": "",
+  "execution_time_ms": 57
+}

@@ -165,7 +165,7 @@ export default function HomeScreen() {
         
         {/* CTA */}
         <ThemedText style={[styles.ctaText, { color: colors.textSecondary }]}>
-          Vale o vinho para o quê hoje?
+          Vale o vinho para o que hoje?
         </ThemedText>
         
         {/* Subtitle */}

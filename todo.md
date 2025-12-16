@@ -180,3 +180,6 @@
 - [x] Investigar por que receitas existentes não são listadas no painel Admin
 - [x] Corrigir query ou componente de listagem
 - [x] Permitir edição de receitas existentes
+
+## Correção de Texto - Headline
+- [x] Corrigir "Vale o vinho para o quê hoje?" para "Vale o vinho para o que hoje?"

@@ -175,3 +175,8 @@
 ## Melhoria de Layout - Aba Jantares
 - [x] Reduzir altura da área de imagem nos cards de receita
 - [x] Tornar layout mais compacto e proporcional
+
+## Bug: Lista de Receitas Não Aparece no Admin
+- [x] Investigar por que receitas existentes não são listadas no painel Admin
+- [x] Corrigir query ou componente de listagem
+- [x] Permitir edição de receitas existentes

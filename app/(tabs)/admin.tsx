@@ -175,6 +175,53 @@ export default function AdminScreen() {
     );
   }, [colors, handleEditWine, handleDeleteWine]);
 
+  const renderRecipeItem = useCallback(({ item }: { item: NonNullable<typeof recipes>[0] }) => {
+    return (
+      <View style={[styles.wineItem, { backgroundColor: "#FFFFFF", borderColor: colors.border }]}>
+        <View style={styles.wineImageContainer}>
+          {item.imageUrl ? (
+            <Image
+              source={{ uri: item.imageUrl }}
+              style={styles.wineImage}
+              contentFit="cover"
+            />
+          ) : (
+            <View style={[styles.imagePlaceholder, { backgroundColor: colors.elevated }]}>
+              <IconSymbol name="fork.knife" size={24} color={colors.textDisabled} />
+            </View>
+          )}
+        </View>
+
+        <View style={styles.wineInfo}>
+          <ThemedText style={styles.wineName} numberOfLines={2}>
+            {item.name}
+          </ThemedText>
+          <ThemedText style={[styles.wineProducer, { color: colors.textSecondary }]} numberOfLines={1}>
+            {item.category} • {item.difficulty}
+          </ThemedText>
+          <ThemedText style={[styles.wineProducer, { color: colors.textDisabled }]} numberOfLines={1}>
+            {item.prepTime + item.cookTime} min • {item.servings} porções
+          </ThemedText>
+        </View>
+
+        <View style={styles.actionButtons}>
+          <Pressable
+            style={[styles.actionButton, { backgroundColor: colors.tint + "20" }]}
+            onPress={() => handleEditRecipe(item.id)}
+          >
+            <IconSymbol name="pencil" size={18} color={colors.tint} />
+          </Pressable>
+          <Pressable
+            style={[styles.actionButton, { backgroundColor: colors.error + "20" }]}
+            onPress={() => handleDeleteRecipe(item.id, item.name)}
+          >
+            <IconSymbol name="trash.fill" size={18} color={colors.error} />
+          </Pressable>
+        </View>
+      </View>
+    );
+  }, [colors, handleEditRecipe, handleDeleteRecipe]);
+
   return (
     <ThemedView style={styles.container}>
       <View style={[styles.header, { paddingTop: Math.max(insets.top, Spacing.lg) }]}>
@@ -217,39 +264,60 @@ export default function AdminScreen() {
         </View>
       </View>
 
-      {isLoading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.tint} />
-        </View>
-      ) : wines && wines.length > 0 ? (
-        <FlatList
-          data={wines}
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={renderWineItem}
-          contentContainerStyle={[
-            styles.listContent,
-            { paddingBottom: insets.bottom + Spacing.lg }
-          ]}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={isRefetching}
-              onRefresh={refetch}
-              tintColor={colors.tint}
-            />
-          }
-        />
-      ) : (
-        <View style={styles.emptyContainer}>
-          <IconSymbol name="wineglass" size={64} color={colors.textDisabled} />
-          <ThemedText style={[styles.emptyText, { color: colors.textSecondary }]}>
-            Nenhum vinho cadastrado
-          </ThemedText>
-          <ThemedText style={[styles.emptySubtext, { color: colors.textDisabled }]}>
-            Toque em "Adicionar Vinho" para começar
-          </ThemedText>
-        </View>
-      )}
+      <FlatList
+        data={[...wines || [], ...recipes || []]}
+        keyExtractor={(item, index) => `item-${index}-${item.id}`}
+        renderItem={({ item, index }) => {
+          const winesCount = wines?.length || 0;
+          const isFirstRecipe = index === winesCount && recipes && recipes.length > 0;
+          
+          return (
+            <>
+              {isFirstRecipe && (
+                <ThemedText type="subtitle" style={[styles.sectionTitle, { color: colors.text }]}>
+                  Receitas ({recipes?.length || 0})
+                </ThemedText>
+              )}
+              {index < winesCount
+                ? renderWineItem({ item: item as NonNullable<typeof wines>[0] })
+                : renderRecipeItem({ item: item as NonNullable<typeof recipes>[0] })}
+            </>
+          );
+        }}
+        ListHeaderComponent={
+          wines && wines.length > 0 ? (
+            <ThemedText type="subtitle" style={[styles.sectionTitle, { color: colors.text }]}>
+              Vinhos ({wines?.length || 0})
+            </ThemedText>
+          ) : null
+        }
+        contentContainerStyle={[
+          styles.listContent,
+          { paddingBottom: insets.bottom + Spacing.lg }
+        ]}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => {
+              refetch();
+              refetchRecipes();
+            }}
+            tintColor={colors.tint}
+          />
+        }
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <IconSymbol name="wineglass" size={64} color={colors.textDisabled} />
+            <ThemedText style={[styles.emptyText, { color: colors.textSecondary }]}>
+              Nenhum item cadastrado
+            </ThemedText>
+            <ThemedText style={[styles.emptySubtext, { color: colors.textDisabled }]}>
+              Toque em "Vinho" ou "Receita" para começar
+            </ThemedText>
+          </View>
+        }
+      />
     </ThemedView>
   );
 }
@@ -264,6 +332,11 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     marginBottom: Spacing.md,
+  },
+  sectionTitle: {
+    marginTop: Spacing.md,
+    marginBottom: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
   },
   statsRow: {
     flexDirection: "row",

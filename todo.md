@@ -183,3 +183,15 @@
 
 ## Correção de Texto - Headline
 - [x] Corrigir "Vale o vinho para o quê hoje?" para "Vale o vinho para o que hoje?"
+
+## Conversão para Web App
+- [x] Verificar configuração do Expo Web
+- [x] Adaptar componentes nativos para web (expo-image-picker)
+- [x] Configurar build estático para web
+- [x] Build web executado com sucesso (21 rotas geradas)
+- [x] Adaptar upload de fotos para funcionar no navegador (input file HTML)
+- [x] Criar helper de upload adaptativo (mobile + web)
+- [x] Atualizar formulários de vinho e receita com novo helper
+- [ ] Criar checkpoint após adaptações web
+- [ ] Preparar para publicação com URL tradicional
+- [ ] Configurar domínio personalizado valeovinho.com.br (domínio já comprado!)

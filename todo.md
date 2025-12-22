@@ -192,6 +192,19 @@
 - [x] Adaptar upload de fotos para funcionar no navegador (input file HTML)
 - [x] Criar helper de upload adaptativo (mobile + web)
 - [x] Atualizar formulários de vinho e receita com novo helper
-- [ ] Criar checkpoint após adaptações web
+- [x] Criar checkpoint após adaptações web
 - [ ] Preparar para publicação com URL tradicional
 - [ ] Configurar domínio personalizado valeovinho.com.br (domínio já comprado!)
+
+## Deploy Web na Vercel (sem GitHub)
+- [x] Verificar configuração de API_URL no frontend
+- [x] Configurar CORS no backend para Vercel
+- [x] Criar vercel.json para SPA routing
+- [x] Rebuild frontend com configurações de produção
+- [x] Instalar Vercel CLI
+- [x] Criar guia de deploy completo
+- [x] Criar script automatizado de deploy
+- [ ] Executar deploy (requer login do usuário)
+- [ ] Testar aplicação publicada
+- [ ] Configurar domínio valeovinho.com.br
+- [ ] Testar PWA no iPhone

@@ -208,3 +208,10 @@
 - [ ] Testar aplicação publicada
 - [ ] Configurar domínio valeovinho.com.br
 - [ ] Testar PWA no iPhone
+
+## Bug Crítico - Site em Branco na Vercel
+- [x] Investigar componente de syntax highlighting
+- [x] Corrigir validação de linguagens (erro: "ba", "b", "bas")
+- [x] Criar patch global para interceptar erros
+- [x] Refazer build web
+- [x] Gerar novo ZIP para deploy (vale-o-vinho-deploy-fixed.zip)

@@ -215,3 +215,17 @@
 - [x] Criar patch global para interceptar erros
 - [x] Refazer build web
 - [x] Gerar novo ZIP para deploy (vale-o-vinho-deploy-fixed.zip)
+
+## Deploy do Backend em Produção
+- [x] Verificar estrutura do backend e dependências
+- [x] CORS já configurado para aceitar qualquer origin
+- [x] Documentar variáveis de ambiente necessárias
+- [x] Criar guia completo de deploy (BACKEND_DEPLOY.md)
+- [x] Criar Dockerfile otimizado
+- [x] Criar railway.json
+- [x] Criar render.yaml
+- [x] Criar script automatizado (deploy-backend.sh)
+- [ ] Executar deploy (usuário)
+- [ ] Testar backend em produção
+- [ ] Atualizar EXPO_PUBLIC_API_BASE_URL no Vercel
+- [ ] Redeploy frontend apontando para backend em produção

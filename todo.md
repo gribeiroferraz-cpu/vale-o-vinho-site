@@ -229,3 +229,11 @@
 - [ ] Testar backend em produção
 - [ ] Atualizar EXPO_PUBLIC_API_BASE_URL no Vercel
 - [ ] Redeploy frontend apontando para backend em produção
+
+## Bug - Frontend não usa URL do Railway
+- [x] Extrair vale-o-vinho-deploy-fixed.zip
+- [x] Analisar código de configuração de API
+- [x] Corrigir para usar URL do Railway (hardcode temporário)
+- [x] Rebuild frontend com URL correta
+- [x] Gerar novo ZIP para deploy (vale-o-vinho-deploy-FINAL.zip)
+- [ ] Testar site na Vercel com backend Railway

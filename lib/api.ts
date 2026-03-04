@@ -15,8 +15,7 @@ export async function apiCall<T>(endpoint: string, options: RequestInit = {}): P
 
   // Determine the auth method:
   // - Native platform: use stored session token as Bearer auth
-  // - Web (including iframe): use cookie-based auth (browser handles automatically)
-  //   Cookie is set on backend domain via POST /api/auth/session after receiving token via postMessage
+  // - Web: try localStorage token first (Google OAuth flow), then fall back to cookies
   if (Platform.OS !== "web") {
     const sessionToken = await Auth.getSessionToken();
     console.log("[API] apiCall:", {
@@ -29,6 +28,16 @@ export async function apiCall<T>(endpoint: string, options: RequestInit = {}): P
       console.log("[API] Authorization header added");
     }
   } else {
+    // Web: check localStorage for session token (set after Google OAuth redirect)
+    try {
+      const webToken = window.localStorage.getItem("app_session_token");
+      if (webToken) {
+        headers["Authorization"] = `Bearer ${webToken}`;
+        console.log("[API] Web: Authorization header added from localStorage token");
+      }
+    } catch (e) {
+      // localStorage not available
+    }
     console.log("[API] apiCall:", { endpoint, platform: "web", method: options.method || "GET" });
   }
 

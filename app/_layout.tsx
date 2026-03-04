@@ -17,6 +17,7 @@ import type { EdgeInsets, Metrics, Rect } from "react-native-safe-area-context";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { trpc, createTRPCClient } from "@/lib/trpc";
 import { initManusRuntime, subscribeSafeAreaInsets } from "@/lib/manus-runtime";
+import * as Auth from "@/lib/auth";
 
 // Apply global patch to prevent syntax highlighting errors
 import "@/lib/syntax-highlight-patch";
@@ -40,6 +41,46 @@ export default function RootLayout() {
   // Initialize Manus runtime for cookie injection from parent container
   useEffect(() => {
     initManusRuntime();
+  }, []);
+
+  // Handle Google OAuth redirect: capture sessionToken and user from URL params
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    const url = new URL(window.location.href);
+    const sessionToken = url.searchParams.get("sessionToken");
+    const userB64 = url.searchParams.get("user");
+    if (sessionToken) {
+      console.log("[Layout] Google OAuth sessionToken found in URL, storing...");
+      // Store user info if available
+      if (userB64) {
+        try {
+          const userJson = atob(userB64);
+          const userData = JSON.parse(userJson);
+          Auth.setUserInfo({
+            id: userData.id,
+            openId: userData.openId,
+            name: userData.name,
+            email: userData.email,
+            loginMethod: userData.loginMethod,
+            role: userData.role || "user",
+            lastSignedIn: new Date(userData.lastSignedIn || Date.now()),
+          }).catch(console.error);
+        } catch (e) {
+          console.error("[Layout] Failed to parse user data from URL", e);
+        }
+      }
+      // Store token in localStorage for web (since setSessionToken skips web)
+      try {
+        window.localStorage.setItem("app_session_token", sessionToken);
+        console.log("[Layout] Session token stored in localStorage");
+      } catch (e) {
+        console.error("[Layout] Failed to store session token", e);
+      }
+      // Clean URL params without reloading
+      url.searchParams.delete("sessionToken");
+      url.searchParams.delete("user");
+      window.history.replaceState({}, "", url.toString());
+    }
   }, []);
 
   const handleSafeAreaUpdate = useCallback((metrics: Metrics) => {

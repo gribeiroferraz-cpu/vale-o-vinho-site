@@ -19,7 +19,7 @@ export function useAuth(options?: UseAuthOptions) {
       setLoading(true);
       setError(null);
 
-      // Web platform: use cookie-based auth, fetch user from API
+      // Web platform: use Bearer token from localStorage (Google OAuth flow)
       if (Platform.OS === "web") {
         console.log("[useAuth] Web platform: fetching user from API...");
         const apiUser = await Api.getMe();
@@ -40,9 +40,15 @@ export function useAuth(options?: UseAuthOptions) {
           await Auth.setUserInfo(userInfo);
           console.log("[useAuth] Web user set from API:", userInfo);
         } else {
-          console.log("[useAuth] Web: No authenticated user from API");
-          setUser(null);
-          await Auth.clearUserInfo();
+          // Try to load from localStorage cache (set after Google OAuth redirect)
+          const cachedUser = await Auth.getUserInfo();
+          if (cachedUser) {
+            console.log("[useAuth] Web: using cached user from localStorage");
+            setUser(cachedUser);
+          } else {
+            console.log("[useAuth] Web: No authenticated user from API");
+            setUser(null);
+          }
         }
         return;
       }
@@ -90,6 +96,10 @@ export function useAuth(options?: UseAuthOptions) {
     } finally {
       await Auth.removeSessionToken();
       await Auth.clearUserInfo();
+      // Also clear web localStorage token
+      if (Platform.OS === "web") {
+        try { window.localStorage.removeItem("app_session_token"); } catch {}
+      }
       setUser(null);
       setError(null);
     }

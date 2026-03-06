@@ -18,6 +18,7 @@ import { Colors, BorderRadius, Spacing } from "@/constants/theme";
 import { getLoginUrl } from "@/constants/oauth";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useAuth } from "@/hooks/use-auth";
+import { apiCall } from "@/lib/api";
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -27,6 +28,16 @@ export default function ProfileScreen() {
   
   const { user, loading, isAuthenticated, logout } = useAuth();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [subscriptionStatus, setSubscriptionStatus] = useState<"none" | "active" | "canceled" | "past_due">("none");
+
+  // Load subscription status
+  useState(() => {
+    if (isAuthenticated) {
+      apiCall<{ status: string }>("/api/stripe/subscription")
+        .then((res) => setSubscriptionStatus(res.status as any))
+        .catch(() => {});
+    }
+  });
 
   const handleLogin = async () => {
     try {
@@ -121,6 +132,38 @@ export default function ProfileScreen() {
                 </View>
               )}
             </View>
+
+            {/* Subscription Card */}
+            {user.role !== "admin" && (
+              <Pressable
+                style={[
+                  styles.subscriptionCard,
+                  { backgroundColor: subscriptionStatus === "active" ? colors.success + "15" : colors.tint + "10", borderColor: subscriptionStatus === "active" ? colors.success : colors.tint }
+                ]}
+                onPress={() => router.push("/subscription" as any)}
+              >
+                <View style={styles.subscriptionHeader}>
+                  <IconSymbol
+                    name={subscriptionStatus === "active" ? "checkmark.seal.fill" : "star.fill"}
+                    size={20}
+                    color={subscriptionStatus === "active" ? colors.success : colors.tint}
+                  />
+                  <ThemedText style={[styles.subscriptionTitle, { color: subscriptionStatus === "active" ? colors.success : colors.tint }]}>
+                    {subscriptionStatus === "active" ? "Premium Ativo" : "Seja Premium"}
+                  </ThemedText>
+                </View>
+                <ThemedText style={[styles.subscriptionText, { color: colors.textSecondary }]}>
+                  {subscriptionStatus === "active"
+                    ? "Você tem acesso completo ao Vale o Vinho Premium."
+                    : "Acesse notas detalhadas, receitas exclusivas e muito mais."}
+                </ThemedText>
+                {subscriptionStatus !== "active" && (
+                  <ThemedText style={[styles.subscriptionCta, { color: colors.tint }]}>
+                    A partir de R$ 19,90/mês →
+                  </ThemedText>
+                )}
+              </Pressable>
+            )}
 
             {/* Admin Info */}
             {user.role === "admin" && (
@@ -335,5 +378,32 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#FFFFFF",
     lineHeight: 24,
+  },
+  subscriptionCard: {
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.lg,
+    borderWidth: 1.5,
+    marginBottom: Spacing.md,
+  },
+  subscriptionHeader: {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: Spacing.sm,
+    marginBottom: Spacing.sm,
+  },
+  subscriptionTitle: {
+    fontSize: 16,
+    fontWeight: "700" as const,
+    lineHeight: 22,
+  },
+  subscriptionText: {
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: Spacing.xs,
+  },
+  subscriptionCta: {
+    fontSize: 14,
+    fontWeight: "600" as const,
+    marginTop: Spacing.xs,
   },
 });

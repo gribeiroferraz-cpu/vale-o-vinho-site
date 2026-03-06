@@ -178,6 +178,27 @@ export default function ProfileScreen() {
               </View>
             )}
 
+            {/* Test Subscription (Admin only) */}
+            {user.role === "admin" && (
+              <Pressable
+                style={[styles.subscriptionCard, { backgroundColor: colors.tint + "10", borderColor: colors.tint }]}
+                onPress={() => router.push("/subscription" as any)}
+              >
+                <View style={styles.subscriptionHeader}>
+                  <IconSymbol name="creditcard.fill" size={20} color={colors.tint} />
+                  <ThemedText style={[styles.subscriptionTitle, { color: colors.tint }]}>
+                    Testar Assinatura Premium
+                  </ThemedText>
+                </View>
+                <ThemedText style={[styles.subscriptionText, { color: colors.textSecondary }]}>
+                  Acesse a tela de planos para testar o fluxo de pagamento Stripe.
+                </ThemedText>
+                <ThemedText style={[styles.subscriptionCta, { color: colors.tint }]}>
+                  Ver planos →
+                </ThemedText>
+              </Pressable>
+            )}
+
             {/* App Info */}
             <View style={[styles.infoCard, { backgroundColor: colors.card }]}>
               <View style={styles.infoHeader}>

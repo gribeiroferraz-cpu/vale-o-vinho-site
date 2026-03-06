@@ -76,10 +76,13 @@ export default function RootLayout() {
       } catch (e) {
         console.error("[Layout] Failed to store session token", e);
       }
-      // Clean URL params without reloading
+      // Clean URL params and reload to trigger auth check with the new token
       url.searchParams.delete("sessionToken");
       url.searchParams.delete("user");
+      // Use replaceState to clean URL, then force a reload so useAuth picks up the new token
       window.history.replaceState({}, "", url.toString());
+      // Small delay to ensure localStorage is written before reload
+      setTimeout(() => window.location.reload(), 100);
     }
   }, []);
 
